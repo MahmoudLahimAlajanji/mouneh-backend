@@ -1,8 +1,9 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
-import { OrderStatus, Prisma } from '../generated/prisma/client';
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { OrderStatus, Prisma, Role } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
 import { boxesKey, catalogCache, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
+import type { AuthIdentity } from '../common/decorators/current-user.decorator';
 import { requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
 import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
@@ -45,6 +46,19 @@ export class BoxesService {
     });
   }
 
+  /** صناديق الجدة: كل منتجاتها تخصها (تشمل المعطّلة) */
+  async mine(userId: number) {
+    const boxes = await this.prisma.box.findMany({
+      where: {
+        boxItems: { some: { item: { grandMotherId: userId } } },
+        NOT: { boxItems: { some: { item: { grandMotherId: { not: userId } } } } },
+      },
+      orderBy: { id: 'desc' },
+      include: boxCatalog,
+    });
+    return boxes.map(serializeBox);
+  }
+
   async get(id: number) {
     const box = await this.prisma.box.findUniqueOrThrow({ where: { id, isAvailable: true }, include: boxCatalog });
     return serializeBox(box);
@@ -52,44 +66,71 @@ export class BoxesService {
 
   image(file: UploadFile) { return { imageUrl: uploadUrl(file, 'images') }; }
 
-  async create({ items, ...dto }: CreateBoxDto) {
+  private async assertOwnsContent(user: AuthIdentity, itemIds: number[], voiceMessageId?: number) {
+    if (user.role === Role.ADMIN) return;
+    const ids = [...new Set(itemIds)];
+    const own = await this.prisma.item.count({ where: { id: { in: ids }, grandMotherId: user.userId } });
+    if (own !== ids.length) throw new ForbiddenException('You can only put your own items in a box.');
+    if (voiceMessageId !== undefined) {
+      const voice = await this.prisma.voiceMessage.findFirst({
+        where: { id: voiceMessageId, grandmaId: user.userId }, select: { id: true },
+      });
+      if (!voice) throw new ForbiddenException('Use one of your own voice messages.');
+    }
+  }
+
+  private async assertOwnsBox(user: AuthIdentity, id: number) {
+    if (user.role === Role.ADMIN) return;
+    const rows = await this.prisma.boxItem.findMany({
+      where: { boxId: id }, select: { item: { select: { grandMotherId: true } } },
+    });
+    if (!rows.length || rows.some((row) => row.item.grandMotherId !== user.userId)) {
+      throw new NotFoundException('Box not found.');
+    }
+  }
+
+  async create(user: AuthIdentity, { items, ...dto }: CreateBoxDto) {
+    await this.assertOwnsContent(user, items.map((i) => i.itemId), dto.voiceMessageId);
     await requireUploadedImage(dto.imageUrl);
     const box = await this.prisma.box.create({ data: { ...dto, boxItems: { create: items } }, include: boxCatalog });
     await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
     return serializeBox(box);
   }
 
- async update(id: number, { items, ...dto }: UpdateBoxDto) {
-  if (dto.imageUrl !== undefined) await requireUploadedImage(dto.imageUrl);
-  const box = await this.prisma.$transaction(async (tx) => {
-    if (items) {
-      const open = await tx.orderItem.count({
-        where: {
-          boxId: id,
-          order: { status: { in: [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] } },
-        },
+  async update(user: AuthIdentity, id: number, { items, ...dto }: UpdateBoxDto) {
+    await this.assertOwnsBox(user, id);
+    await this.assertOwnsContent(user, items?.map((i) => i.itemId) ?? [], dto.voiceMessageId);
+    if (dto.imageUrl !== undefined) await requireUploadedImage(dto.imageUrl);
+    const box = await this.prisma.$transaction(async (tx) => {
+      if (items) {
+        const open = await tx.orderItem.count({
+          where: {
+            boxId: id,
+            order: { status: { in: [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] } },
+          },
+        });
+        if (open > 0) throw new ConflictException('Box contents cannot change while orders containing it are open.');
+      }
+      return tx.box.update({
+        where: { id },
+        data: { ...dto, boxItems: items ? { deleteMany: {}, create: items } : undefined },
+        include: boxCatalog,
       });
-      if (open > 0) throw new ConflictException('Box contents cannot change while orders containing it are open.');
-    }
-    return tx.box.update({
-      where: { id },
-      data: { ...dto, boxItems: items ? { deleteMany: {}, create: items } : undefined },
-      include: boxCatalog,
-    });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-  await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
-  return serializeBox(box);
-}
-
-async remove(id: number): Promise<void> {
-  try {
-    await this.prisma.box.delete({ where: { id } });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
-      throw new ConflictException('Box is used by orders or subscriptions. Set isAvailable to false instead.');
-    }
-    throw error;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
+    return serializeBox(box);
   }
-  await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
-}
+
+  async remove(user: AuthIdentity, id: number): Promise<void> {
+    await this.assertOwnsBox(user, id);
+    try {
+      await this.prisma.box.delete({ where: { id } });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        throw new ConflictException('Box is used by orders or subscriptions. Set isAvailable to false instead.');
+      }
+      throw error;
+    }
+    await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
+  }
 }

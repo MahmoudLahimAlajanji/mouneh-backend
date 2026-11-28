@@ -526,7 +526,7 @@ export class OrdersService {
       const box = boxes.find((entry) => entry.id === source.boxId);
       if (!box) throw new NotFoundException('Box not found.');
       const components = boxItems.filter((row) => row.boxId === box.id);
-      if (!box.isAvailable || !components.length) throw new ConflictException('Box is not available for ordering.');
+      if ((strict && !box.isAvailable) || !components.length) throw new ConflictException('Box is not available for ordering.');
       return priceLine({ boxId: box.id, itemName: box.name, unitPrice: source.unitPrice ?? box.totalPrice, quantity },
         components.map(({ item, quantity: packedQuantity }) => ({
           itemId: item.id, grandMotherId: item.grandMotherId,
@@ -731,41 +731,63 @@ export class OrdersService {
     })), false);
   }
 
-  async incoming(grandmaId: number, query: ListOrdersDto) {
-    const mine: Prisma.OrderItemWhereInput = {
-      OR: [
-        { item: { grandMotherId: grandmaId } },
-        { box: { boxItems: { some: { item: { grandMotherId: grandmaId } } } } },
-      ],
-    };
-    const where: Prisma.OrderWhereInput = {
-      items: { some: mine },
-      status: query.status ?? { not: OrderStatus.CANCELLED },
-    };
-    const [orders, total] = await this.prisma.$transaction([
-      this.prisma.order.findMany({
-        where, skip: query.skip, take: query.limit, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        select: {
-          id: true, status: true, createdAt: true,
-          items: {
-            orderBy: { id: 'asc' },
-            select: { id: true, itemId: true, boxId: true, itemName: true, unitPrice: true, quantity: true, total: true },
+  async incomingOne(grandmaId: number, id: number) {
+  const { data } = await this.incoming(grandmaId, { skip: 0, limit: 1, page: 1 } as ListOrdersDto, id);
+  if (!data.length) throw new NotFoundException('Order not found.');
+  return data[0];
+}
+
+async incoming(grandmaId: number, query: ListOrdersDto, orderId?: number) {
+  const mine: Prisma.OrderItemWhereInput = {
+    OR: [
+      { item: { grandMotherId: grandmaId } },
+      { box: { boxItems: { some: { item: { grandMotherId: grandmaId } } } } },
+    ],
+  };
+  const where: Prisma.OrderWhereInput = {
+    id: orderId,
+    items: { some: mine },
+    status: query.status ?? { not: OrderStatus.CANCELLED },
+  };
+  const [orders, total] = await this.prisma.$transaction([
+    this.prisma.order.findMany({
+      where, skip: query.skip, take: query.limit, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true, status: true, notes: true, createdAt: true,
+        items: {
+          orderBy: { id: 'asc' },
+          select: {
+            id: true, itemId: true, boxId: true, itemName: true, unitPrice: true, quantity: true, total: true,
+            item: { select: { grandMotherId: true } },
+            box: { select: { boxItems: { select: { quantity: true, item: { select: { id: true, name: true, grandMotherId: true } } } } } },
           },
         },
-      }),
-      this.prisma.order.count({ where }),
-    ]);
-    const data = await Promise.all(orders.map(async (order) => {
-      const lines = await this.rebuildLines(this.prisma, order.items);
-      const own = lines.map((l) => l.components.filter((c) => c.grandMotherId === grandmaId));
-      const earnings = sumMoney(own.flat().map((c) => new Prisma.Decimal(c.payout)));
-      return {
-        id: order.id, status: order.status, createdAt: order.createdAt,
-        settled: order.status === OrderStatus.DELIVERED,
-        earnings: earnings.toFixed(2),
-        items: order.items.filter((_, i) => own[i].length > 0),
+      },
+    }),
+    this.prisma.order.count({ where }),
+  ]);
+  const data = await Promise.all(orders.map(async (order) => {
+    const lines = await this.rebuildLines(this.prisma, order.items);
+    const own = lines.flatMap((l) => l.components.filter((c) => c.grandMotherId === grandmaId));
+    const earnings = sumMoney(own.map((c) => new Prisma.Decimal(c.payout)));
+    const items = order.items.flatMap((line) => {
+      const base = {
+        id: line.id, name: line.itemName, quantity: line.quantity,
+        price: line.unitPrice, unitPrice: line.unitPrice, total: line.total,
       };
-    }));
-    return { data, total, page: query.page, limit: query.limit };
-  }
+      if (line.item) return line.item.grandMotherId === grandmaId ? [{ ...base, type: 'ITEM' }] : [];
+      const components = (line.box?.boxItems ?? [])
+        .filter((b) => b.item.grandMotherId === grandmaId)
+        .map((b) => ({ itemId: b.item.id, name: b.item.name, quantity: b.quantity * line.quantity }));
+      return components.length ? [{ ...base, type: 'BOX', components }] : [];
+    });
+    return {
+      id: order.id, status: order.status, notes: order.notes, createdAt: order.createdAt,
+      settled: order.status === OrderStatus.DELIVERED,
+      earnings: earnings.toFixed(2),
+      items,
+    };
+  }));
+  return { data, total, page: query.page, limit: query.limit };
+}
 }

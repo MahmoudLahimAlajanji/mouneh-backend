@@ -1,11 +1,12 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { OrderStatus, Prisma, Role } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
-import { catalogKeys, invalidateCatalog } from '../common/catalog/cache';
+import { boxesKey, catalogKeys, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
 import { requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/item.dto';
+import { AuthIdentity } from '../common/decorators/current-user.decorator';
 
 @Injectable()
 export class ItemsService {
@@ -45,15 +46,33 @@ export class ItemsService {
     return item;
   }
 
-  async remove(userId: number, id: number): Promise<void> {
+  async remove(user: AuthIdentity, id: number): Promise<void> {
+  const isAdmin = user.role === Role.ADMIN;
   try {
-    await this.prisma.item.delete({ where: { id, grandMotherId: userId } });
+    await this.prisma.$transaction(async (tx) => {
+      const item = await tx.item.findFirst({
+        where: { id, ...(isAdmin ? {} : { grandMotherId: user.userId }) }, select: { id: true },
+      });
+      if (!item) throw new NotFoundException('Item not found.');
+      const open = await tx.orderItem.count({
+        where: {
+          order: { status: { in: [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] } },
+          OR: [{ itemId: id }, { box: { boxItems: { some: { itemId: id } } } }],
+        },
+      });
+      if (open) throw new ConflictException('Item is part of open orders.');
+      if (isAdmin) {
+        await tx.boxItem.deleteMany({ where: { itemId: id } });
+        await tx.box.updateMany({ where: { boxItems: { none: {} } }, data: { isAvailable: false } });
+      }
+      await tx.item.delete({ where: { id } });
+    });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
       throw new ConflictException('Item is used by a box, order, subscription or special order. Set stockQuantity to 0 instead of deleting it.');
     }
     throw error;
   }
-  await invalidateCatalog(this.cache, catalogKeys);
+  await invalidateCatalog(this.cache, [...catalogKeys, boxesKey, grandmaOfMonthKey]);
 }
 }

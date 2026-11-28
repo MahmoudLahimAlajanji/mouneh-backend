@@ -40,10 +40,10 @@ export class ItemsController {
     return this.items.update(user.userId, id, dto);
   }
 
-  @Delete(':id')
-  @HttpCode(204)
-  @Roles(Role.GRANDMA)
-  remove(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) {
-    return this.items.remove(user.userId, id);
-  }
+ @Delete(':id')
+@HttpCode(204)
+@Roles(Role.GRANDMA, Role.ADMIN)
+remove(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) {
+  return this.items.remove(user , id);
+}
 }

@@ -28,6 +28,12 @@ incoming(@CurrentUser() user: AuthIdentity, @Query() query: ListOrdersDto) {
   return this.orders.incoming(user.userId, query);
 }
 
+@Get('incoming/:id')
+@Roles(Role.GRANDMA)
+incomingOne(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) {
+  return this.orders.incomingOne(user.userId, id);
+}
+
   @Get(':id')
   get(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) {
     return this.orders.get(user, id);

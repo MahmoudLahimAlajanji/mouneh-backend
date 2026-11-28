@@ -9,36 +9,37 @@ import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { ImageUploadPipe, imageUploadOptions, type UploadFile } from '../common/uploads';
 import { BoxesService } from './boxes.service';
 import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
+import { AuthIdentity, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @Controller('boxes')
 export class BoxesController {
   constructor(private readonly boxes: BoxesService) {}
 
-  @Get()
-  @Public()
-  list(@Query() query: BoxQueryDto) { return this.boxes.list(query); }
+ @Get('mine')
+@Roles(Role.GRANDMA)
+mine(@CurrentUser() user: AuthIdentity) { return this.boxes.mine(user.userId); }
 
-  @Get(':id')
-  @Public()
-  get(@Param('id', ParseIdPipe) id: number) { return this.boxes.get(id); }
+@Get(':id')
+@Public()
+get(@Param('id', ParseIdPipe) id: number) { return this.boxes.get(id); }
 
-  @Post('image')
-  @Roles(Role.ADMIN)
-  @UseInterceptors(FileInterceptor('file', imageUploadOptions))
-  image(@UploadedFile(new ImageUploadPipe()) file: UploadFile) { return this.boxes.image(file); }
+@Post('image')
+@Roles(Role.ADMIN, Role.GRANDMA)
+@UseInterceptors(FileInterceptor('file', imageUploadOptions))
+image(@UploadedFile(new ImageUploadPipe()) file: UploadFile) { return this.boxes.image(file); }
 
-  @Post()
-  @Roles(Role.ADMIN)
-  create(@Body() dto: CreateBoxDto) { return this.boxes.create(dto); }
+@Post()
+@Roles(Role.ADMIN, Role.GRANDMA)
+create(@CurrentUser() user: AuthIdentity, @Body() dto: CreateBoxDto) { return this.boxes.create(user, dto); }
 
-  @Patch(':id')
-  @Roles(Role.ADMIN)
-  update(@Param('id', ParseIdPipe) id: number, @Body() dto: UpdateBoxDto) {
-    return this.boxes.update(id, dto);
-  }
+@Patch(':id')
+@Roles(Role.ADMIN, Role.GRANDMA)
+update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, @Body() dto: UpdateBoxDto) {
+  return this.boxes.update(user, id, dto);
+}
 
-  @Delete(':id')
-  @HttpCode(204)
-  @Roles(Role.ADMIN)
-  remove(@Param('id', ParseIdPipe) id: number) { return this.boxes.remove(id); }
+@Delete(':id')
+@HttpCode(204)
+@Roles(Role.ADMIN, Role.GRANDMA)
+remove(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) { return this.boxes.remove(user, id); }
 }
