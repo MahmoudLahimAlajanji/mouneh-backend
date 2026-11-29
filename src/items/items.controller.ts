@@ -10,32 +10,69 @@ import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { ImageUploadPipe, imageUploadOptions, type UploadFile } from '../common/uploads';
 import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/item.dto';
 import { ItemsService } from './items.service';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Items')
 @Controller('items')
 export class ItemsController {
   constructor(private readonly items: ItemsService) {}
 
   @Get()
   @Public()
+  @ApiOperation({ summary: 'List items (paginated, filterable, sortable)', description: 'Public - no token required.' })
+  @ApiResponse({ status: 200, description: 'Paginated list of items.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
   list(@Query() query: ItemQueryDto) { return this.items.list(query); }
 
   @Get(':id')
   @Public()
+  @ApiOperation({ summary: 'Get an item by id', description: 'Public - no token required.' })
+  @ApiResponse({ status: 200, description: 'The item.' })
+  @ApiResponse({ status: 404, description: 'Resource not found.' })
   get(@Param('id', ParseIdPipe) id: number) { return this.items.get(id); }
 
   @Post('image')
   @Roles(Role.GRANDMA)
   @UseInterceptors(FileInterceptor('file', imageUploadOptions))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Upload an item image', description: 'Allowed roles: GRANDMA.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: { type: 'string', format: 'binary', description: 'Image file (jpg, jpeg, png or webp), max 2 MB.' },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Uploaded image URL to use when creating an item.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
+  @ApiResponse({ status: 403, description: 'Role not allowed.' })
   image(@UploadedFile(new ImageUploadPipe()) file: UploadFile) { return this.items.image(file); }
 
   @Post()
   @Roles(Role.GRANDMA)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create an item', description: 'Allowed roles: GRANDMA.' })
+  @ApiResponse({ status: 201, description: 'Item created.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
+  @ApiResponse({ status: 403, description: 'Role not allowed.' })
   create(@CurrentUser() user: AuthIdentity, @Body() dto: CreateItemDto) {
     return this.items.create(user.userId, dto);
   }
 
   @Patch(':id')
   @Roles(Role.GRANDMA)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update an item', description: 'Allowed roles: GRANDMA.' })
+  @ApiResponse({ status: 200, description: 'Item updated.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
+  @ApiResponse({ status: 403, description: 'Role not allowed.' })
+  @ApiResponse({ status: 404, description: 'Resource not found.' })
   update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, @Body() dto: UpdateItemDto) {
     return this.items.update(user.userId, id, dto);
   }
@@ -43,6 +80,12 @@ export class ItemsController {
  @Delete(':id')
 @HttpCode(204)
 @Roles(Role.GRANDMA, Role.ADMIN)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Delete an item', description: 'Allowed roles: GRANDMA, ADMIN.' })
+@ApiResponse({ status: 204, description: 'Item deleted.' })
+@ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
+@ApiResponse({ status: 403, description: 'Role not allowed.' })
+@ApiResponse({ status: 404, description: 'Resource not found.' })
 remove(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) {
   return this.items.remove(user , id);
 }

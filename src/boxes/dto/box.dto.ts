@@ -7,12 +7,13 @@ import {
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/fields';
 import { localImagePattern } from '../../common/uploads';
-import { PartialType } from '@nestjs/mapped-types';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 
 const boxSort = ['name', 'totalPrice', 'season', 'counter'] as const;
 
 export class BoxQueryDto extends CatalogQueryDto {
   @IsIn(boxSort)
+  @ApiPropertyOptional({ enum: [...boxSort], default: 'name', example: 'name' })
   sortBy: typeof boxSort[number] = 'name';
 }
 
@@ -20,11 +21,13 @@ export class BoxItemDto {
   @IsInt()
   @Min(1)
   @Max(2_147_483_647)
+  @ApiProperty({ example: 5 })
   itemId!: number;
 
   @IsInt()
   @Min(1)
   @Max(2_000_000_000)
+  @ApiProperty({ example: 2, minimum: 1 })
   quantity!: number;
 }
 
@@ -32,27 +35,33 @@ export class CreateBoxDto {
   @Trimmed()
   @IsString()
   @Length(1, 120)
+  @ApiProperty({ example: 'Winter Mouneh Box', maxLength: 120 })
   name!: string;
 
   @Trimmed()
   @IsString()
   @Length(1, 4000)
+  @ApiProperty({ example: 'A selection of pickles, jams and dried herbs for the winter.', maxLength: 4000 })
   description!: string;
 
   @DecimalString()
   @IsString()
   @Matches(moneyPattern)
+  @ApiProperty({ type: String, example: '45.00', description: 'Decimal string with up to 2 decimals.' })
   totalPrice!: string;
 
   @IsEnum(Season)
+  @ApiProperty({ enum: Season, example: Season.WINTER })
   season!: Season;
 
   @IsString()
   @Matches(localImagePattern)
+  @ApiProperty({ example: '/uploads/images/1732700000000-0123456789abcdef0123456789abcdef0123.jpg', description: 'URL returned by POST /api/boxes/image.' })
   imageUrl!: string;
 
   @ValidateIf((_object, value) => value !== undefined)
   @IsBoolean()
+  @ApiPropertyOptional({ example: true })
   isAvailable?: boolean;
 
   @IsArray()
@@ -62,10 +71,12 @@ export class CreateBoxDto {
   @IsObject({ each: true })
   @ValidateNested({ each: true })
   @Type(() => BoxItemDto)
+  @ApiProperty({ type: () => [BoxItemDto], minItems: 1, maxItems: 100, description: 'Items must be unique (by itemId).' })
   items!: BoxItemDto[];
 
   @IsInt()
 @Min(1)
+@ApiProperty({ example: 1, description: 'Id of a voice message from POST /api/voice-messages.' })
 voiceMessageId!: number;
 }
 

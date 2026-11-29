@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { IoAdapter } from '@nestjs/platform-socket.io';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { mkdir } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
@@ -41,6 +42,19 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Namliyeh API')
+    .setDescription('REST API documentation for the frontend team. Use the Authorize button and paste the access token returned by POST /api/auth/login.')
+    .setVersion('1.0')
+    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Paste the accessToken only (without the "Bearer " prefix).' })
+    .build();
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  // Swagger setup paths are not affected by the global prefix: this serves /api/docs and /api/docs-json.
+  SwaggerModule.setup('api/docs', app, swaggerDocument, {
+    jsonDocumentUrl: 'api/docs-json',
+    swaggerOptions: { persistAuthorization: true },
+  });
   const uploads = resolve(process.cwd(), 'uploads');
   await Promise.all(['images', 'voices'].map((folder) => mkdir(resolve(uploads, folder), { recursive: true })));
   app.useStaticAssets(uploads, {

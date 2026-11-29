@@ -3,12 +3,13 @@ import { IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, Length, Matches, 
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/fields';
 import { localImagePattern } from '../../common/uploads';
-import { PartialType } from '@nestjs/mapped-types';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 
 const itemSort = ['name', 'price', 'season', 'stockQuantity'] as const;
 
 export class ItemQueryDto extends CatalogQueryDto {
   @IsIn(itemSort)
+  @ApiPropertyOptional({ enum: [...itemSort], default: 'name', example: 'name' })
   sortBy: typeof itemSort[number] = 'name';
 }
 
@@ -16,49 +17,59 @@ export class CreateItemDto {
   @IsInt()
   @Min(1)
   @Max(2_147_483_647)
+  @ApiProperty({ example: 1 })
   categoryId!: number;
 
   @Trimmed()
   @IsString()
   @Length(1, 120)
+  @ApiProperty({ example: 'Strawberry Jam', maxLength: 120 })
   name!: string;
 
   @Trimmed()
   @IsString()
   @Length(1, 4000)
+  @ApiProperty({ example: 'Homemade strawberry jam made with sun-ripened fruit.', maxLength: 4000 })
   description!: string;
 
   @DecimalString()
   @IsString()
   @Matches(moneyPattern)
+  @ApiProperty({ type: String, example: '12.50', description: 'Decimal string with up to 2 decimals.' })
   price!: string;
 
   @IsString()
   @Matches(localImagePattern)
+  @ApiProperty({ example: '/uploads/images/1732700000000-0123456789abcdef0123456789abcdef0123.jpg', description: 'URL returned by POST /api/items/image.' })
   image!: string;
 
   @IsEnum(Size)
+  @ApiProperty({ enum: Size, example: Size.MEDIUM })
   size!: Size;
 
   //@Season()
   @IsEnum(Season)
+  @ApiProperty({ enum: Season, example: Season.SUMMER })
   season!: Season;
 
   @IsInt()
   @Min(0)
   @Max(2_000_000)
+  @ApiProperty({ example: 50, minimum: 0, maximum: 2000000 })
   stockQuantity!: number;
 
   @Trimmed()
   @IsOptional()
   @IsString()
   @Length(1, 5000)
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'A family recipe passed down for three generations.' })
   story?: string | null;
 
   @Trimmed()
   @IsOptional()
   @IsString()
   @Length(1, 5000)
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Boil strawberries with sugar and lemon for 30 minutes.' })
   recipe?: string | null;
 }
 
