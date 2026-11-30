@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { CurrentUser, type AuthIdentity } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
@@ -6,6 +6,9 @@ import { Role } from '../generated/prisma/client';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UsersService } from './users.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { imageUploadOptions, ImageUploadPipe, UploadCleanupInterceptor, UploadFile } from '../common/uploads';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @ApiTags('Users (Admin)')
 @ApiBearerAuth()
@@ -23,6 +26,18 @@ export class UsersAdminController {
   list(@Query() query: ListUsersQueryDto) {
     return this.users.findAll(query);
   }
+
+  @Patch('grandmas/:id')
+updateGrandma(@Param('id', ParseIdPipe) id: number, @Body() dto: UpdateProfileDto) {
+  return this.users.updateGrandma(id, dto);
+}
+
+@Post('grandmas/:id/avatar')
+@HttpCode(200)
+@UseInterceptors(FileInterceptor('file', imageUploadOptions), UploadCleanupInterceptor)
+uploadGrandmaAvatar(@Param('id', ParseIdPipe) id: number, @UploadedFile(new ImageUploadPipe()) file: UploadFile) {
+  return this.users.uploadGrandmaAvatar(id, file);
+}
 
   @Patch(':id/ban')
   @ApiOperation({ summary: 'Ban (deactivate) a user', description: 'Allowed roles: ADMIN.' })

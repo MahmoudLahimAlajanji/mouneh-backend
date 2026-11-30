@@ -44,7 +44,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Namliyeh API')
+    .setTitle('Mouneh API')
     .setDescription('REST API documentation for the frontend team. Use the Authorize button and paste the access token returned by POST /api/auth/login.')
     .setVersion('1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Paste the accessToken only (without the "Bearer " prefix).' })
@@ -76,6 +76,6 @@ async function bootstrap() {
 
 void bootstrap().catch((error: unknown) => {
   const message = error instanceof Error ? error.name : 'Unknown error';
-  process.stderr.write(`Namliyeh API could not start (${message}).\n`);
+  process.stderr.write(`Mouneh API could not start (${message}).\n`);
   process.exit(1);
 });

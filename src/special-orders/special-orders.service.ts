@@ -24,7 +24,7 @@ export class SpecialOrdersService {
       throw new BadRequestException('Each line needs exactly one item or box');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const request = await this.prisma.$transaction(async (tx) => {
       const items = await tx.item.findMany({
         where: { id: { in: input.items.flatMap((l) => (l.itemId ? [l.itemId] : [])) }, grandMother: { isActive: true } },
       });
@@ -47,6 +47,21 @@ export class SpecialOrdersService {
         include: { items: true },
       });
     });
+
+    // إشعار الأدمن بوصول طلب خاص جديد (أعراس/فعاليات)
+    void this.notifyAdmins('special-order.requested', {
+      id: request.id,
+      userId,
+      eventDate: request.eventDate,
+      message: `طلب خاص جديد (أعراس/فعاليات) رقم #${request.id}`,
+    }).catch(() => undefined);
+
+    return request;
+  }
+
+  private async notifyAdmins(event: string, data: Record<string, unknown>): Promise<void> {
+    const admins = await this.prisma.user.findMany({ where: { role: Role.ADMIN, isActive: true }, select: { id: true } });
+    for (const { id } of admins) this.notifications.notify(id, event, data);
   }
 
   async list(user: AuthIdentity, query: PaginationDto) {

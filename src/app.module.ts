@@ -34,7 +34,7 @@ import { AdminStatsModule } from './admin-stats/admin-stats.module';
       isGlobal: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const store = createKeyv(config.getOrThrow<string>('REDIS_URL'), { namespace: 'namliyeh' });
+        const store = createKeyv(config.getOrThrow<string>('REDIS_URL'), { namespace: 'mouneh' });
         store.on('error', () => Logger.warn('Redis cache operation failed', 'Cache'));
         return { stores: [store], ttl: 60_000 };
       },

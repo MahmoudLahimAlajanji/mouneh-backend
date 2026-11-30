@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma, Role } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
 import { boxesKey, catalogKeys, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
@@ -7,6 +7,16 @@ import { requireUploadedImage, uploadUrl, type UploadFile } from '../common/uplo
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/item.dto';
 import { AuthIdentity } from '../common/decorators/current-user.decorator';
+
+const itemInclude = {
+  grandMother: { select: { id: true, fullName: true } },
+  category: { select: { id: true, type: true } },
+} satisfies Prisma.ItemInclude;
+
+function withNames<T extends { grandMother: { fullName: string }; category: { type: string } }>(item: T) {
+  const { grandMother, category, ...rest } = item;
+  return { ...rest, grandMotherName: grandMother.fullName, categoryName: category.type };
+}
 
 @Injectable()
 export class ItemsService {
@@ -16,35 +26,55 @@ export class ItemsService {
   ) {}
 
   async list(query: ItemQueryDto) {
-    const { page, limit, skip, categoryId, season, grandMotherId, search, sortBy, sortOrder } = query;
-    const where: Prisma.ItemWhereInput = {
-      categoryId, season, grandMotherId,
-      name: search ? { contains: search, mode: 'insensitive' } : undefined,
-    };
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.item.findMany({ where, skip, take: limit, orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }] }),
-      this.prisma.item.count({ where }),
-    ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
-    return { data, total, page, limit };
-  }
+  const { page, limit, skip, categoryId, season, grandMotherId, search, sortBy, sortOrder } = query;
+  const where: Prisma.ItemWhereInput = {
+    categoryId, season, grandMotherId,
+    name: search ? { contains: search, mode: 'insensitive' } : undefined,
+  };
+  const [data, total] = await this.prisma.$transaction([
+    this.prisma.item.findMany({ where, include: itemInclude, skip, take: limit, orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }] }),
+    this.prisma.item.count({ where }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+  return { data: data.map(withNames), total, page, limit };
+}
 
-  get(id: number) { return this.prisma.item.findUniqueOrThrow({ where: { id } }); }
+async get(id: number) {
+  return withNames(await this.prisma.item.findUniqueOrThrow({ where: { id }, include: itemInclude }));
+}
 
+private async requireActiveGrandma(id: number) {
+  const grandma = await this.prisma.user.findFirst({
+    where: { id, role: Role.GRANDMA, isActive: true }, select: { id: true },
+  });
+  if (!grandma) throw new NotFoundException('Active grandma not found.');
+}
   image(file: UploadFile) { return { image: uploadUrl(file, 'images') }; }
 
-  async create(userId: number, dto: CreateItemDto) {
-    await requireUploadedImage(dto.image);
-    const item = await this.prisma.item.create({ data: { ...dto, grandMotherId: userId } });
-    await invalidateCatalog(this.cache, catalogKeys);
-    return item;
+  async create(user: AuthIdentity, { grandMotherId, ...dto }: CreateItemDto) {
+  let ownerId = user.userId;
+  if (user.role === Role.ADMIN) {
+    if (grandMotherId == null) throw new BadRequestException('grandMotherId is required when an admin creates an item.');
+    await this.requireActiveGrandma(grandMotherId);
+    ownerId = grandMotherId;
+  } else if (grandMotherId != null && grandMotherId !== user.userId) {
+    throw new ForbiddenException('You can only create items in your own name.');
   }
+  await requireUploadedImage(dto.image);
+  const item = await this.prisma.item.create({ data: { ...dto, grandMotherId: ownerId }, include: itemInclude });
+  await invalidateCatalog(this.cache, catalogKeys);
+  return withNames(item);
+}
 
-  async update(userId: number, id: number, dto: UpdateItemDto) {
-    if (dto.image !== undefined) await requireUploadedImage(dto.image);
-    const item = await this.prisma.item.update({ where: { id, grandMotherId: userId }, data: dto });
-    await invalidateCatalog(this.cache, catalogKeys);
-    return item;
-  }
+async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
+  if (dto.image !== undefined) await requireUploadedImage(dto.image);
+  const item = await this.prisma.item.update({
+    where: { id, ...(user.role === Role.ADMIN ? {} : { grandMotherId: user.userId }) },
+    data: dto,
+    include: itemInclude,
+  });
+  await invalidateCatalog(this.cache, catalogKeys);
+  return withNames(item);
+}
 
   async remove(user: AuthIdentity, id: number): Promise<void> {
   const isAdmin = user.role === Role.ADMIN;

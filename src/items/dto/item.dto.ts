@@ -3,7 +3,7 @@ import { IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, Length, Matches, 
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/fields';
 import { localImagePattern } from '../../common/uploads';
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
 
 const itemSort = ['name', 'price', 'season', 'stockQuantity'] as const;
 
@@ -14,6 +14,14 @@ export class ItemQueryDto extends CatalogQueryDto {
 }
 
 export class CreateItemDto {
+
+    @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2_147_483_647)
+  @ApiPropertyOptional({ example: 3, description: 'ADMIN only: id of the grandma who owns the item.' })
+  grandMotherId?: number;
+
   @IsInt()
   @Min(1)
   @Max(2_147_483_647)
@@ -72,5 +80,4 @@ export class CreateItemDto {
   @ApiPropertyOptional({ type: String, nullable: true, example: 'Boil strawberries with sugar and lemon for 30 minutes.' })
   recipe?: string | null;
 }
-
-export class UpdateItemDto extends PartialType(CreateItemDto, { skipNullProperties: false }) {}
+export class UpdateItemDto extends PartialType(OmitType(CreateItemDto, ['grandMotherId'] as const), { skipNullProperties: false }) {}

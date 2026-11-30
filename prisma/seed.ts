@@ -5,7 +5,11 @@ import * as bcrypt from 'bcrypt';
 import { PrismaClient, Role } from '../src/generated/prisma/client';
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+  adapter: new PrismaPg({
+    connectionString: process.env.DATABASE_URL!,
+    ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 15000,
+  }),
 });
 
 async function main() {

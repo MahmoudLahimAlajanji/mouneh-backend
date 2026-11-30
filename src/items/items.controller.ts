@@ -31,8 +31,8 @@ export class ItemsController {
   @ApiResponse({ status: 404, description: 'Resource not found.' })
   get(@Param('id', ParseIdPipe) id: number) { return this.items.get(id); }
 
-  @Post('image')
-  @Roles(Role.GRANDMA)
+ @Post('image')
+@Roles(Role.GRANDMA, Role.ADMIN)
   @UseInterceptors(FileInterceptor('file', imageUploadOptions))
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Upload an item image', description: 'Allowed roles: GRANDMA.' })
@@ -53,19 +53,19 @@ export class ItemsController {
   image(@UploadedFile(new ImageUploadPipe()) file: UploadFile) { return this.items.image(file); }
 
   @Post()
-  @Roles(Role.GRANDMA)
+@Roles(Role.GRANDMA, Role.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create an item', description: 'Allowed roles: GRANDMA.' })
   @ApiResponse({ status: 201, description: 'Item created.' })
   @ApiResponse({ status: 400, description: 'Validation failed.' })
   @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
   @ApiResponse({ status: 403, description: 'Role not allowed.' })
-  create(@CurrentUser() user: AuthIdentity, @Body() dto: CreateItemDto) {
-    return this.items.create(user.userId, dto);
+create(@CurrentUser() user: AuthIdentity, @Body() dto: CreateItemDto) {
+  return this.items.create(user, dto);
   }
 
   @Patch(':id')
-  @Roles(Role.GRANDMA)
+@Roles(Role.GRANDMA, Role.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update an item', description: 'Allowed roles: GRANDMA.' })
   @ApiResponse({ status: 200, description: 'Item updated.' })
@@ -73,8 +73,8 @@ export class ItemsController {
   @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
   @ApiResponse({ status: 403, description: 'Role not allowed.' })
   @ApiResponse({ status: 404, description: 'Resource not found.' })
-  update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, @Body() dto: UpdateItemDto) {
-    return this.items.update(user.userId, id, dto);
+update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, @Body() dto: UpdateItemDto) {
+  return this.items.update(user, id, dto);
   }
 
  @Delete(':id')

@@ -30,8 +30,6 @@ export class CatalogQueryDto extends PaginationDto {
 
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsOptional()
-  @IsString()
-  @Length(1, 100)
 
   @IsIn(directions)
   @ApiPropertyOptional({ enum: [...directions], default: 'asc', example: 'asc', description: 'Sort direction.' })

@@ -3,6 +3,7 @@ import { PlanType, Prisma, SubscriptionStatus } from '../generated/prisma/client
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
+import { AdminListSubscriptionsDto } from './dto/admin-list-subscriptions.dto';
 
 export function nextBillingDate(start: Date, plan: PlanType): Date {
   const date = new Date(start);
@@ -89,6 +90,31 @@ export class SubscriptionsService {
     ]);
     return { data, total, page: pagination.page, limit: pagination.limit };
   }
+
+  async listAll({ page, limit, skip, search, status, planType, userId }: AdminListSubscriptionsDto) {
+  const where: Prisma.SubscriptionWhereInput = {
+    status,
+    planType,
+    userId,
+    user: search
+      ? { OR: [
+          { fullName: { contains: search, mode: 'insensitive' } },
+          { email: { contains: search, mode: 'insensitive' } },
+        ] }
+      : undefined,
+  };
+  const [data, total] = await this.prisma.$transaction([
+    this.prisma.subscription.findMany({
+      where, skip, take: limit, orderBy: { id: 'desc' },
+      include: {
+        user: { select: { id: true, fullName: true, email: true, phone: true } },
+        items: { include: { item: { select: { id: true, name: true } }, box: { select: { id: true, name: true } } } },
+      },
+    }),
+    this.prisma.subscription.count({ where }),
+  ]);
+  return { data, total, page, limit };
+}
 
   async get(userId: number, id: number) {
     const row = await this.prisma.subscription.findFirst({ where: { userId, id }, include: { items: true } });

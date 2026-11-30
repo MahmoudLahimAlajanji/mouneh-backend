@@ -14,14 +14,28 @@ const boxCatalog = {
     select: {
       itemId: true,
       quantity: true,
-      item: { select: { id: true, name: true, size: true, image: true, categoryId: true, grandMotherId: true } },
+      item: {
+        select: {
+          id: true, name: true, size: true, image: true, categoryId: true, grandMotherId: true,
+          grandMother: { select: { fullName: true } },
+          category: { select: { type: true } },
+        },
+      },
     },
   },
 } satisfies Prisma.BoxInclude;
 
 function serializeBox(box: Prisma.BoxGetPayload<{ include: typeof boxCatalog }>) {
-  return { ...box, totalPrice: box.totalPrice.toString() };
+  return {
+    ...box,
+    totalPrice: box.totalPrice.toString(),
+    boxItems: box.boxItems.map(({ item: { grandMother, category, ...item }, ...line }) => ({
+      ...line,
+      item: { ...item, grandMotherName: grandMother.fullName, categoryName: category.type },
+    })),
+  };
 }
+
 
 @Injectable()
 export class BoxesService {
@@ -30,14 +44,14 @@ export class BoxesService {
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
-  list(query: BoxQueryDto) {
-    const { page, limit, skip, categoryId, season, grandMotherId, search, sortBy, sortOrder } = query;
-    const where: Prisma.BoxWhereInput = {
-      isAvailable: true, season,
-      name: search ? { contains: search, mode: 'insensitive' } : undefined,
-      boxItems: categoryId || grandMotherId ? { some: { item: { categoryId, grandMotherId } } } : undefined,
-    };
-    return catalogCache(this.cache, boxesKey, query, async () => {
+  list(query: BoxQueryDto, includeUnavailable = false) {
+  const { page, limit, skip, categoryId, season, grandMotherId, search, sortBy, sortOrder } = query;
+  const where: Prisma.BoxWhereInput = {
+    isAvailable: includeUnavailable ? undefined : true, season,
+    name: search ? { contains: search, mode: 'insensitive' } : undefined,
+    boxItems: categoryId || grandMotherId ? { some: { item: { categoryId, grandMotherId } } } : undefined,
+  };
+  return catalogCache(this.cache, boxesKey, { ...query, includeUnavailable }, async () => {
       const [boxes, total] = await this.prisma.$transaction([
         this.prisma.box.findMany({ where, skip, take: limit, orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }], include: boxCatalog }),
         this.prisma.box.count({ where }),

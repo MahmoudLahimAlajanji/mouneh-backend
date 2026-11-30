@@ -238,7 +238,20 @@ async addPhoto(userId: number, file: UploadFile) {
     return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
   }
 
-  // حظر / فك حظر: عند الحظر تُلغى كل جلسات المستخدم حتى لا يستطيع تجديد التوكن
+  private async requireGrandma(id: number) {
+  const grandma = await this.prisma.user.findFirst({ where: { id, role: Role.GRANDMA }, select: { id: true } });
+  if (!grandma) throw new NotFoundException('Grandma not found');
+}
+
+async updateGrandma(id: number, dto: UpdateProfileDto) {
+  await this.requireGrandma(id);
+  return this.updateProfile(id, dto);
+}
+
+async uploadGrandmaAvatar(id: number, file: UploadFile) {
+  await this.requireGrandma(id);
+  return this.uploadAvatar(id, file);
+}
   async setActive(adminId: number, id: number, isActive: boolean) {
     if (id === adminId) throw new BadRequestException('You cannot change your own status');
 

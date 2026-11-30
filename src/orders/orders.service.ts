@@ -178,6 +178,8 @@ export class OrdersService {
       if (result.created) {
         await this.invalidateBoxCounters(result.order.items);
         this.notifications.notify(userId, 'order.created', { orderId: result.order.id, status: result.order.status });
+        // الدفع بالمحفظة أو عند الاستلام مؤكد فوراً؛ الدفع بالبطاقة يُنبَّه له بعد تأكيد الدفع
+        if (dto.paymentMethod !== PaymentMethod.CARD) void this.notifyMakers(result.order.id);
       }
       return result.order;
     } catch (error) {
@@ -247,6 +249,7 @@ export class OrdersService {
     });
     if (result.changed) {
       this.notifications.notify(result.userId, 'order.payment-verified', { orderId: id, status: result.payment.status });
+      void this.notifyMakers(id);
     }
     return result.payment;
   }
@@ -696,6 +699,29 @@ export class OrdersService {
     if (!changed.count) throw new ConflictException('The order status changed. Refresh and retry.');
   }
 
+  // إشعار لكل جدّة عندها منتج (مباشر أو داخل صندوق) في الطلب
+  private async notifyMakers(orderId: number): Promise<void> {
+    try {
+      const rows = await this.prisma.orderItem.findMany({
+        where: { orderId },
+        select: {
+          item: { select: { grandMotherId: true } },
+          box: { select: { boxItems: { select: { item: { select: { grandMotherId: true } } } } } },
+        },
+      });
+      const makerIds = new Set<number>();
+      for (const row of rows) {
+        if (row.item) makerIds.add(row.item.grandMotherId);
+        row.box?.boxItems.forEach((entry) => makerIds.add(entry.item.grandMotherId));
+      }
+      for (const makerId of makerIds) {
+        this.notifications.notify(makerId, 'order.incoming', { orderId, message: `وصلك طلب جديد رقم #${orderId}` });
+      }
+    } catch {
+      // الإشعار لا يجب أن يفشل الطلب نفسه
+    }
+  }
+
   private notifyStatus(order: { id: number; userId: number; status: OrderStatus; delivery: { status: DeliveryStatus } | null }) {
     this.notifications.notify(order.userId, 'order.status-changed', {
       orderId: order.id, status: order.status, deliveryStatus: order.delivery?.status,
@@ -732,62 +758,67 @@ export class OrdersService {
   }
 
   async incomingOne(grandmaId: number, id: number) {
-  const { data } = await this.incoming(grandmaId, { skip: 0, limit: 1, page: 1 } as ListOrdersDto, id);
-  if (!data.length) throw new NotFoundException('Order not found.');
-  return data[0];
-}
+    const { data } = await this.incoming(grandmaId, { skip: 0, limit: 1, page: 1 } as ListOrdersDto, id);
+    if (!data.length) throw new NotFoundException('Order not found.');
+    return data[0];
+  }
 
-async incoming(grandmaId: number, query: ListOrdersDto, orderId?: number) {
-  const mine: Prisma.OrderItemWhereInput = {
-    OR: [
-      { item: { grandMotherId: grandmaId } },
-      { box: { boxItems: { some: { item: { grandMotherId: grandmaId } } } } },
-    ],
-  };
-  const where: Prisma.OrderWhereInput = {
-    id: orderId,
-    items: { some: mine },
-    status: query.status ?? { not: OrderStatus.CANCELLED },
-  };
-  const [orders, total] = await this.prisma.$transaction([
-    this.prisma.order.findMany({
-      where, skip: query.skip, take: query.limit, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      select: {
-        id: true, status: true, notes: true, createdAt: true,
-        items: {
-          orderBy: { id: 'asc' },
-          select: {
-            id: true, itemId: true, boxId: true, itemName: true, unitPrice: true, quantity: true, total: true,
-            item: { select: { grandMotherId: true } },
-            box: { select: { boxItems: { select: { quantity: true, item: { select: { id: true, name: true, grandMotherId: true } } } } } },
+  async incoming(grandmaId: number, query: ListOrdersDto, orderId?: number) {
+    const mine: Prisma.OrderItemWhereInput = {
+      OR: [
+        { item: { grandMotherId: grandmaId } },
+        { box: { boxItems: { some: { item: { grandMotherId: grandmaId } } } } },
+      ],
+    };
+    const where: Prisma.OrderWhereInput = {
+      id: orderId,
+      items: { some: mine },
+      status: query.status ?? { not: OrderStatus.CANCELLED },
+      // لا تظهر للجدّة طلبات البطاقة غير المدفوعة
+      payment: { is: { OR: [{ status: PaymentStatus.PAID }, { method: PaymentMethod.CASH_ON_DELIVERY }] } },
+    };
+    const [orders, total] = await this.prisma.$transaction([
+      this.prisma.order.findMany({
+        where, skip: query.skip, take: query.limit, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: {
+          id: true, status: true, orderType: true, notes: true, createdAt: true,
+          giftOption: { select: { recipientName: true, cardMessage: true, packagingType: true, deliverOn: true } },
+          delivery: { select: { method: true, isColdChain: true, includesWrittenRecipe: true } },
+          items: {
+            orderBy: { id: 'asc' },
+            select: {
+              id: true, itemId: true, boxId: true, itemName: true, unitPrice: true, quantity: true, total: true,
+              item: { select: { grandMotherId: true } },
+              box: { select: { boxItems: { select: { quantity: true, item: { select: { id: true, name: true, grandMotherId: true } } } } } },
+            },
           },
         },
-      },
-    }),
-    this.prisma.order.count({ where }),
-  ]);
-  const data = await Promise.all(orders.map(async (order) => {
-    const lines = await this.rebuildLines(this.prisma, order.items);
-    const own = lines.flatMap((l) => l.components.filter((c) => c.grandMotherId === grandmaId));
-    const earnings = sumMoney(own.map((c) => new Prisma.Decimal(c.payout)));
-    const items = order.items.flatMap((line) => {
-      const base = {
-        id: line.id, name: line.itemName, quantity: line.quantity,
-        price: line.unitPrice, unitPrice: line.unitPrice, total: line.total,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+    const data = await Promise.all(orders.map(async (order) => {
+      const lines = await this.rebuildLines(this.prisma, order.items);
+      const own = lines.flatMap((l) => l.components.filter((c) => c.grandMotherId === grandmaId));
+      const earnings = sumMoney(own.map((c) => new Prisma.Decimal(c.payout)));
+      const items = order.items.flatMap((line) => {
+        const base = {
+          id: line.id, name: line.itemName, quantity: line.quantity,
+          price: line.unitPrice, unitPrice: line.unitPrice, total: line.total,
+        };
+        if (line.item) return line.item.grandMotherId === grandmaId ? [{ ...base, type: 'ITEM' }] : [];
+        const components = (line.box?.boxItems ?? [])
+          .filter((b) => b.item.grandMotherId === grandmaId)
+          .map((b) => ({ itemId: b.item.id, name: b.item.name, quantity: b.quantity * line.quantity }));
+        return components.length ? [{ ...base, type: 'BOX', components }] : [];
+      });
+      return {
+        id: order.id, status: order.status, orderType: order.orderType, notes: order.notes, createdAt: order.createdAt,
+        giftOption: order.giftOption, delivery: order.delivery,
+        settled: order.status === OrderStatus.DELIVERED,
+        earnings: earnings.toFixed(2),
+        items,
       };
-      if (line.item) return line.item.grandMotherId === grandmaId ? [{ ...base, type: 'ITEM' }] : [];
-      const components = (line.box?.boxItems ?? [])
-        .filter((b) => b.item.grandMotherId === grandmaId)
-        .map((b) => ({ itemId: b.item.id, name: b.item.name, quantity: b.quantity * line.quantity }));
-      return components.length ? [{ ...base, type: 'BOX', components }] : [];
-    });
-    return {
-      id: order.id, status: order.status, notes: order.notes, createdAt: order.createdAt,
-      settled: order.status === OrderStatus.DELIVERED,
-      earnings: earnings.toFixed(2),
-      items,
-    };
-  }));
-  return { data, total, page: query.page, limit: query.limit };
-}
+    }));
+    return { data, total, page: query.page, limit: query.limit };
+  }
 }

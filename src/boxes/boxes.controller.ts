@@ -17,20 +17,22 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags
 export class BoxesController {
   constructor(private readonly boxes: BoxesService) {}
 
- @Get('mine')
+  @Get()
+@Public()
+list(@Query() query: BoxQueryDto) { return this.boxes.list(query); }
+
+@Get('all')
+@Roles(Role.ADMIN)
+@ApiBearerAuth()
+listAll(@Query() query: BoxQueryDto) { return this.boxes.list(query, true); }
+
+@Get('mine')
 @Roles(Role.GRANDMA)
 @ApiBearerAuth()
-@ApiOperation({ summary: 'List the boxes of the authenticated grandma', description: 'Allowed roles: GRANDMA.' })
-@ApiResponse({ status: 200, description: 'Boxes owned by the current grandma.' })
-@ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-@ApiResponse({ status: 403, description: 'Role not allowed.' })
 mine(@CurrentUser() user: AuthIdentity) { return this.boxes.mine(user.userId); }
 
 @Get(':id')
 @Public()
-@ApiOperation({ summary: 'Get a box by id', description: 'Public - no token required.' })
-@ApiResponse({ status: 200, description: 'The box with its items.' })
-@ApiResponse({ status: 404, description: 'Resource not found.' })
 get(@Param('id', ParseIdPipe) id: number) { return this.boxes.get(id); }
 
 @Post('image')

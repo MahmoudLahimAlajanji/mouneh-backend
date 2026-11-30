@@ -8,7 +8,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor(config: ConfigService) {
     const connectionString = config.getOrThrow<string>('DATABASE_URL');
     const schema = new URL(connectionString).searchParams.get('schema') ?? 'public';
-    const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 5000 }, { schema });
+    const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 15000 }, { schema });
     super({ adapter });
   }
 
