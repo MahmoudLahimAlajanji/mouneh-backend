@@ -18,7 +18,8 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "test:postman": "newman run postman/Mouneh_API.postman_collection.json -e postman/Mouneh_Local.postman_environment.json -r cli,htmlextra"
   },
   "dependencies": {
     "@keyv/redis": "^6.1.0",
@@ -66,6 +67,8 @@
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
     "dotenv": "^18.0.10",
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1",
     "nodemon": "^3.1.14",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",

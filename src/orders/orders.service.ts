@@ -137,6 +137,7 @@ export class OrdersService {
         if (total.gt(maxOrderTotal)) throw new BadRequestException('The order total exceeds the supported amount.');
         await this.changeInventory(tx, lines, 'reserve');
 
+        const isWallet = dto.paymentMethod === PaymentMethod.WALLET;
         const order = await tx.order.create({
           data: {
             userId,
@@ -156,7 +157,16 @@ export class OrdersService {
                 deliverOn: dto.giftOption.deliverOn ? new Date(dto.giftOption.deliverOn) : undefined,
               },
             } : undefined,
-            payment: { create: { method: dto.paymentMethod, amount: total, currency: 'USD' } },
+            // الدفع بالمحفظة: يُحجز المبلغ في نفس المعاملة (وإلا تُلغى كلها)، لذلك تُنشأ الدفعة PAID مباشرة
+            // فتكون الاستجابة مطابقة لما في قاعدة البيانات
+            payment: {
+              create: {
+                method: dto.paymentMethod,
+                amount: total,
+                currency: 'USD',
+                ...(isWallet ? { status: PaymentStatus.PAID, paidAt: new Date() } : {}),
+              },
+            },
             delivery: { create: delivery },
           },
           select: orderSelect,
@@ -167,9 +177,9 @@ export class OrdersService {
           });
         }
 
-        if (dto.paymentMethod === PaymentMethod.WALLET) {
+        if (isWallet) {
+          // يرمي ConflictException عند عدم كفاية الرصيد فتُلغى المعاملة بالكامل
           await this.holdWallet(tx, userId, order.id, total);
-          await tx.payment.update({ where: { orderId: order.id }, data: { status: PaymentStatus.PAID, paidAt: new Date() } });
         }
 
         return { order, created: true };

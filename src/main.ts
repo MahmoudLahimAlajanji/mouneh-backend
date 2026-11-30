@@ -55,21 +55,24 @@ async function bootstrap() {
     jsonDocumentUrl: 'api/docs-json',
     swaggerOptions: { persistAuthorization: true },
   });
+
   const uploads = resolve(process.cwd(), 'uploads');
   await Promise.all(['images', 'voices'].map((folder) => mkdir(resolve(uploads, folder), { recursive: true })));
-  app.useStaticAssets(uploads, {
-    prefix: '/uploads/',
-    dotfiles: 'deny',
+
+  const staticOptions = {
+    dotfiles: 'deny' as const,
     index: false,
     redirect: false,
-    setHeaders: (response, path) => {
+    setHeaders: (response: { setHeader(name: string, value: string): unknown }, path: string) => {
       response.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       if (/[\\/]voices[\\/]/.test(path)) {
         if (/\.mp4$/i.test(path)) response.setHeader('Content-Type', 'audio/mp4');
         if (/\.mpeg$/i.test(path)) response.setHeader('Content-Type', 'audio/mpeg');
       }
     },
-  });
+  };
+  app.useStaticAssets(uploads, { ...staticOptions, prefix: '/uploads/' });
+  app.useStaticAssets(uploads, { ...staticOptions, prefix: '/api/uploads/' });
 
   await app.listen(config.getOrThrow<number>('PORT'), '0.0.0.0');
 }
