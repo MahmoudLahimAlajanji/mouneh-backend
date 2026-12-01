@@ -17,6 +17,10 @@ export class GrandmasController {
   @ApiResponse({ status: 400, description: 'Validation failed.' })
   list(@Query() query: PaginationDto) { return this.grandmas.list(query); }
 
+    @Get('popular')
+  @Public()
+  popular(@Query() query: PaginationDto) { return this.grandmas.popular(query); }
+  
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Get a grandma by id', description: 'Public - no token required.' })

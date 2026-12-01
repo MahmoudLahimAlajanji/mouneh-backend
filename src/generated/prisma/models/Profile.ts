@@ -229,7 +229,6 @@ export type ProfileWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  photos?: Prisma.GrandmaPhotoListRelationFilter
 }
 
 export type ProfileOrderByWithRelationInput = {
@@ -240,7 +239,6 @@ export type ProfileOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  photos?: Prisma.GrandmaPhotoOrderByRelationAggregateInput
 }
 
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -254,7 +252,6 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  photos?: Prisma.GrandmaPhotoListRelationFilter
 }, "id" | "userId">
 
 export type ProfileOrderByWithAggregationInput = {
@@ -289,7 +286,6 @@ export type ProfileCreateInput = {
   avatarUrl?: string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProfileInput
-  photos?: Prisma.GrandmaPhotoCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateInput = {
@@ -299,7 +295,6 @@ export type ProfileUncheckedCreateInput = {
   bio?: string | null
   avatarUrl?: string | null
   createdAt?: Date | string
-  photos?: Prisma.GrandmaPhotoUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUpdateInput = {
@@ -308,7 +303,6 @@ export type ProfileUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
-  photos?: Prisma.GrandmaPhotoUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateInput = {
@@ -318,7 +312,6 @@ export type ProfileUncheckedUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.GrandmaPhotoUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileCreateManyInput = {
@@ -388,11 +381,6 @@ export type ProfileSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder
 }
 
-export type ProfileScalarRelationFilter = {
-  is?: Prisma.ProfileWhereInput
-  isNot?: Prisma.ProfileWhereInput
-}
-
 export type ProfileCreateNestedOneWithoutUserInput = {
   create?: Prisma.XOR<Prisma.ProfileCreateWithoutUserInput, Prisma.ProfileUncheckedCreateWithoutUserInput>
   connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutUserInput
@@ -425,26 +413,11 @@ export type ProfileUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutUserInput, Prisma.ProfileUpdateWithoutUserInput>, Prisma.ProfileUncheckedUpdateWithoutUserInput>
 }
 
-export type ProfileCreateNestedOneWithoutPhotosInput = {
-  create?: Prisma.XOR<Prisma.ProfileCreateWithoutPhotosInput, Prisma.ProfileUncheckedCreateWithoutPhotosInput>
-  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutPhotosInput
-  connect?: Prisma.ProfileWhereUniqueInput
-}
-
-export type ProfileUpdateOneRequiredWithoutPhotosNestedInput = {
-  create?: Prisma.XOR<Prisma.ProfileCreateWithoutPhotosInput, Prisma.ProfileUncheckedCreateWithoutPhotosInput>
-  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutPhotosInput
-  upsert?: Prisma.ProfileUpsertWithoutPhotosInput
-  connect?: Prisma.ProfileWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutPhotosInput, Prisma.ProfileUpdateWithoutPhotosInput>, Prisma.ProfileUncheckedUpdateWithoutPhotosInput>
-}
-
 export type ProfileCreateWithoutUserInput = {
   caption?: string | null
   bio?: string | null
   avatarUrl?: string | null
   createdAt?: Date | string
-  photos?: Prisma.GrandmaPhotoCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateWithoutUserInput = {
@@ -453,7 +426,6 @@ export type ProfileUncheckedCreateWithoutUserInput = {
   bio?: string | null
   avatarUrl?: string | null
   createdAt?: Date | string
-  photos?: Prisma.GrandmaPhotoUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileCreateOrConnectWithoutUserInput = {
@@ -477,7 +449,6 @@ export type ProfileUpdateWithoutUserInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.GrandmaPhotoUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateWithoutUserInput = {
@@ -486,88 +457,8 @@ export type ProfileUncheckedUpdateWithoutUserInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  photos?: Prisma.GrandmaPhotoUncheckedUpdateManyWithoutProfileNestedInput
 }
 
-export type ProfileCreateWithoutPhotosInput = {
-  caption?: string | null
-  bio?: string | null
-  avatarUrl?: string | null
-  createdAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutProfileInput
-}
-
-export type ProfileUncheckedCreateWithoutPhotosInput = {
-  id?: number
-  userId: number
-  caption?: string | null
-  bio?: string | null
-  avatarUrl?: string | null
-  createdAt?: Date | string
-}
-
-export type ProfileCreateOrConnectWithoutPhotosInput = {
-  where: Prisma.ProfileWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProfileCreateWithoutPhotosInput, Prisma.ProfileUncheckedCreateWithoutPhotosInput>
-}
-
-export type ProfileUpsertWithoutPhotosInput = {
-  update: Prisma.XOR<Prisma.ProfileUpdateWithoutPhotosInput, Prisma.ProfileUncheckedUpdateWithoutPhotosInput>
-  create: Prisma.XOR<Prisma.ProfileCreateWithoutPhotosInput, Prisma.ProfileUncheckedCreateWithoutPhotosInput>
-  where?: Prisma.ProfileWhereInput
-}
-
-export type ProfileUpdateToOneWithWhereWithoutPhotosInput = {
-  where?: Prisma.ProfileWhereInput
-  data: Prisma.XOR<Prisma.ProfileUpdateWithoutPhotosInput, Prisma.ProfileUncheckedUpdateWithoutPhotosInput>
-}
-
-export type ProfileUpdateWithoutPhotosInput = {
-  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
-}
-
-export type ProfileUncheckedUpdateWithoutPhotosInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
-  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-
-/**
- * Count Type ProfileCountOutputType
- */
-
-export type ProfileCountOutputType = {
-  photos: number
-}
-
-export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  photos?: boolean | ProfileCountOutputTypeCountPhotosArgs
-}
-
-/**
- * ProfileCountOutputType without action
- */
-export type ProfileCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ProfileCountOutputType
-   */
-  select?: Prisma.ProfileCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * ProfileCountOutputType without action
- */
-export type ProfileCountOutputTypeCountPhotosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.GrandmaPhotoWhereInput
-}
 
 
 export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -578,8 +469,6 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   avatarUrl?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  photos?: boolean | Prisma.Profile$photosArgs<ExtArgs>
-  _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profile"]>
 
 export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -614,8 +503,6 @@ export type ProfileSelectScalar = {
 export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "caption" | "bio" | "avatarUrl" | "createdAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  photos?: boolean | Prisma.Profile$photosArgs<ExtArgs>
-  _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -628,7 +515,6 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Profile"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    photos: Prisma.$GrandmaPhotoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1032,7 +918,6 @@ readonly fields: ProfileFieldRefs;
 export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  photos<T extends Prisma.Profile$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GrandmaPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1466,30 +1351,6 @@ export type ProfileDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Profiles to delete.
    */
   limit?: number
-}
-
-/**
- * Profile.photos
- */
-export type Profile$photosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the GrandmaPhoto
-   */
-  select?: Prisma.GrandmaPhotoSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the GrandmaPhoto
-   */
-  omit?: Prisma.GrandmaPhotoOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.GrandmaPhotoInclude<ExtArgs> | null
-  where?: Prisma.GrandmaPhotoWhereInput
-  orderBy?: Prisma.GrandmaPhotoOrderByWithRelationInput | Prisma.GrandmaPhotoOrderByWithRelationInput[]
-  cursor?: Prisma.GrandmaPhotoWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.GrandmaPhotoScalarFieldEnum | Prisma.GrandmaPhotoScalarFieldEnum[]
 }
 
 /**

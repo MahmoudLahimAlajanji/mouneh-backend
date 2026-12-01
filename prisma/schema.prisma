@@ -161,19 +161,8 @@ model Profile {
   createdAt DateTime @default(now())
 
   user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  photos GrandmaPhoto[]
 }
 
-model GrandmaPhoto {
-  id        Int      @id @default(autoincrement())
-  profileId Int
-  avatarUrl String?
-  createdAt DateTime @default(now())
-
-  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  @@index([profileId])
-}
 
 model Address {
   id          Int      @id @default(autoincrement())
@@ -224,7 +213,6 @@ model WalletTransaction {
 model Category {
   id             Int     @id @default(autoincrement())
   type           String
-  isRechargeable Boolean @default(false)
 
   items Item[]
 }
@@ -242,6 +230,7 @@ model Item {
   stockQuantity Int      @default(0)
   story         String?
   recipe        String?
+  isRechargeable Boolean @default(false)
 
   grandMother       User               @relation(fields: [grandMotherId], references: [id])
   category          Category           @relation(fields: [categoryId], references: [id])
@@ -258,7 +247,6 @@ model VoiceMessage {
   id          Int      @id @default(autoincrement())
   title       String
   audioUrl    String
-  durationSec Int
   qrToken     String   @unique
   scanCount   Int      @default(0)
   createdAt   DateTime @default(now())
@@ -337,6 +325,7 @@ model Subscription {
   orders  Order[]
 
   @@index([userId])
+  @@index([status, nextBillingDate])
 }
 
 model SubscriptionItem {
@@ -352,6 +341,7 @@ model SubscriptionItem {
   box          Box?         @relation(fields: [boxId], references: [id], onDelete: Restrict)
 
   @@index([subscriptionId])
+  
 }
 
 
@@ -397,6 +387,7 @@ model Order {
   @@index([userId])
   @@index([subscriptionId])
   @@unique([userId, idempotencyKey])
+  @@index([status, createdAt])
   @@map("orders")
 }
 

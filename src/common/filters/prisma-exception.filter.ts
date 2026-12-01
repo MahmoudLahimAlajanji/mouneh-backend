@@ -7,6 +7,7 @@ const knownErrors: Record<string, { status: HttpStatus; message: string }> = {
   P2025: { status: HttpStatus.NOT_FOUND, message: 'The requested record was not found.' },
   P2003: { status: HttpStatus.BAD_REQUEST, message: 'A related record prevents this operation.' },
   P2034: { status: HttpStatus.CONFLICT, message: 'The operation conflicted with a concurrent update. Retry the request.' },
+  P2028: { status: HttpStatus.SERVICE_UNAVAILABLE, message: 'The operation timed out. Retry the request.' },
 };
 
 @Catch(Prisma.PrismaClientKnownRequestError)

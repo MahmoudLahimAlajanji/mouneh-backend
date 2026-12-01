@@ -7,6 +7,7 @@ import type { AuthIdentity } from '../common/decorators/current-user.decorator';
 import { requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
 import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 const boxCatalog = {
   boxItems: {
@@ -56,6 +57,21 @@ export class BoxesService {
         this.prisma.box.findMany({ where, skip, take: limit, orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }], include: boxCatalog }),
         this.prisma.box.count({ where }),
       ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+      return { data: boxes.map(serializeBox), total, page, limit };
+    });
+  }
+
+    /** الأكثر طلباً: حسب counter تنازلياً (الصناديق المتاحة فقط) */
+  popular(query: PaginationDto) {
+    const { page, limit, skip } = query;
+    return catalogCache(this.cache, boxesKey, { popular: true, page, limit }, async () => {
+      const where: Prisma.BoxWhereInput = { isAvailable: true };
+      const [boxes, total] = await this.prisma.$transaction([
+        this.prisma.box.findMany({
+          where, skip, take: limit, orderBy: [{ counter: 'desc' }, { id: 'asc' }], include: boxCatalog,
+        }),
+        this.prisma.box.count({ where }),
+      ]);
       return { data: boxes.map(serializeBox), total, page, limit };
     });
   }

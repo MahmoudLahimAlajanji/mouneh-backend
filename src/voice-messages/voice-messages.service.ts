@@ -25,7 +25,6 @@ export class VoiceMessagesService {
     data: {
       grandmaId,
       title: dto.title,
-      durationSec: dto.durationSec,
       audioUrl: uploadUrl(file, 'voices'),
       qrToken: randomBytes(24).toString('base64url'),
     },
@@ -39,7 +38,7 @@ export class VoiceMessagesService {
     where: { qrToken: token },
     data: { scanCount: { increment: 1 } },
     select: {
-      id: true, grandmaId: true, title: true, audioUrl: true, durationSec: true, scanCount: true, createdAt: true,
+      id: true, grandmaId: true, title: true, audioUrl: true, scanCount: true, createdAt: true,
       boxes: { select: { id: true, name: true } },
     },
   });
@@ -49,7 +48,7 @@ export class VoiceMessagesService {
       where: user.role === Role.ADMIN ? {} : { grandmaId: user.userId },
       orderBy: { id: 'desc' },
       select: {
-        id: true, grandmaId: true, title: true, audioUrl: true, durationSec: true,
+        id: true, grandmaId: true, title: true, audioUrl: true, 
         qrToken: true, scanCount: true, createdAt: true,
         boxes: { select: { id: true, name: true } },
       },

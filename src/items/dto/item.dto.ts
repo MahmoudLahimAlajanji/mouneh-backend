@@ -79,5 +79,10 @@ export class CreateItemDto {
   @Length(1, 5000)
   @ApiPropertyOptional({ type: String, nullable: true, example: 'Boil strawberries with sugar and lemon for 30 minutes.' })
   recipe?: string | null;
+  
+    @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional({ example: false })
+  isRechargeable?: boolean;
 }
 export class UpdateItemDto extends PartialType(OmitType(CreateItemDto, ['grandMotherId'] as const), { skipNullProperties: false }) {}

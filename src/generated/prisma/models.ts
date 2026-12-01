@@ -11,7 +11,6 @@
 export type * from './models/User'
 export type * from './models/Session'
 export type * from './models/Profile'
-export type * from './models/GrandmaPhoto'
 export type * from './models/Address'
 export type * from './models/Wallet'
 export type * from './models/WalletTransaction'

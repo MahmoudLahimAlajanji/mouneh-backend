@@ -64,6 +64,11 @@ const orderSelect = {
   delivery: true,
 } satisfies Prisma.OrderSelect;
 
+const orderWithUserSelect = {
+  ...orderSelect,
+  user: { select: { id: true, fullName: true, email: true, phone: true } },
+} satisfies Prisma.OrderSelect;
+
 const nextStatus = {
   [OrderStatus.PAID]: OrderStatus.PENDING,
   [OrderStatus.PREPARING]: OrderStatus.PAID,
@@ -79,18 +84,28 @@ export class OrdersService {
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
-  list(identity: AuthIdentity, query: ListOrdersDto) {
-    const where = {
-      ...(identity.role === Role.ADMIN ? {} : { userId: identity.userId }),
-      status: query.status,
-    };
+   list(identity: AuthIdentity, query: ListOrdersDto) {
+    const where: Prisma.OrderWhereInput = { status: query.status };
+    if (identity.role === Role.ADMIN) {
+      where.userId = query.userId;
+      if (query.search) {
+        where.user = {
+          OR: [
+            { fullName: { contains: query.search, mode: 'insensitive' } },
+            { email: { contains: query.search, mode: 'insensitive' } },
+          ],
+        };
+      }
+    } else {
+      where.userId = identity.userId;
+    }
     return this.prisma.$transaction([
       this.prisma.order.findMany({
         where,
         skip: query.skip,
         take: query.limit,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        select: orderSelect,
+        select: orderWithUserSelect,
       }),
       this.prisma.order.count({ where }),
     ]).then(([data, total]) => ({ data, total, page: query.page, limit: query.limit }));
@@ -99,12 +114,11 @@ export class OrdersService {
   async get(identity: AuthIdentity, id: number) {
     const order = await this.prisma.order.findFirst({
       where: { id, ...(identity.role === Role.ADMIN ? {} : { userId: identity.userId }) },
-      select: orderSelect,
+      select: orderWithUserSelect,
     });
     if (!order) throw new NotFoundException('Order not found.');
     return order;
   }
-
   async create(userId: number, dto: CreateOrderDto) {
     this.checkCreateInput(dto);
     const key = dto.idempotencyKey?.toLowerCase();
@@ -447,6 +461,9 @@ export class OrdersService {
         shipToCountry: delivery.shipToCountry?.toUpperCase() ?? null,
         shipToCity: delivery.shipToCity?.trim() ?? null,
         shipToAddress: delivery.shipToAddress?.trim() ?? null,
+        pickup: delivery.pickup ?? false,
+        isColdChain: delivery.isColdChain ?? false,
+        includesWrittenRecipe: delivery.includesWrittenRecipe ?? false,
       } : null,
     };
     return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
@@ -745,7 +762,11 @@ export class OrdersService {
   private async transact<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt += 1) {
       try {
-        return await this.prisma.$transaction(operation, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+        return await this.prisma.$transaction(operation, {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+          maxWait: 10_000,
+          timeout: 30_000,
+        });
       } catch (error) {
         if (!this.isPrismaError(error, 'P2034')) throw error;
         if (attempt >= 2) throw new ConflictException('Concurrent order changes could not be reconciled. Retry the request.');
@@ -782,7 +803,11 @@ export class OrdersService {
     };
     const where: Prisma.OrderWhereInput = {
       id: orderId,
-      items: { some: mine },
+      // الطلبات المُسلَّمة تبقى ظاهرة للجدّة حتى لو تغيّر تركيب الصندوق لاحقاً (المرجع: حركات RELEASE)
+      OR: [
+        { items: { some: mine } },
+        { walletTransactions: { some: { type: TransactionType.RELEASE, wallet: { userId: grandmaId } } } },
+      ],
       status: query.status ?? { not: OrderStatus.CANCELLED },
       // لا تظهر للجدّة طلبات البطاقة غير المدفوعة
       payment: { is: { OR: [{ status: PaymentStatus.PAID }, { method: PaymentMethod.CASH_ON_DELIVERY }] } },
@@ -809,7 +834,13 @@ export class OrdersService {
     const data = await Promise.all(orders.map(async (order) => {
       const lines = await this.rebuildLines(this.prisma, order.items);
       const own = lines.flatMap((l) => l.components.filter((c) => c.grandMotherId === grandmaId));
-      const earnings = sumMoney(own.map((c) => new Prisma.Decimal(c.payout)));
+      // بعد التسليم الأرباح الفعلية = مجموع حركات RELEASE (لا تتأثر بتعديل الصندوق أو الأسعار لاحقاً)
+      const earnings = order.status === OrderStatus.DELIVERED
+        ? sumMoney((await this.prisma.walletTransaction.findMany({
+          where: { orderId: order.id, type: TransactionType.RELEASE, wallet: { userId: grandmaId } },
+          select: { amount: true },
+        })).map((row) => row.amount))
+        : sumMoney(own.map((c) => new Prisma.Decimal(c.payout)));
       const items = order.items.flatMap((line) => {
         const base = {
           id: line.id, name: line.itemName, quantity: line.quantity,

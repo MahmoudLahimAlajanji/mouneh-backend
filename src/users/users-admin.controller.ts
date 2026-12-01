@@ -9,6 +9,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 import { FileInterceptor } from '@nestjs/platform-express';
 import { imageUploadOptions, ImageUploadPipe, UploadCleanupInterceptor, UploadFile } from '../common/uploads';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { CreateGrandmaDto } from './dto/create-grandma.dto';
 
 @ApiTags('Users (Admin)')
 @ApiBearerAuth()
@@ -38,6 +39,10 @@ updateGrandma(@Param('id', ParseIdPipe) id: number, @Body() dto: UpdateProfileDt
 uploadGrandmaAvatar(@Param('id', ParseIdPipe) id: number, @UploadedFile(new ImageUploadPipe()) file: UploadFile) {
   return this.users.uploadGrandmaAvatar(id, file);
 }
+@Post('grandmas')
+  createGrandma(@Body() dto: CreateGrandmaDto) {
+    return this.users.createGrandma(dto);
+  }
 
   @Patch(':id/ban')
   @ApiOperation({ summary: 'Ban (deactivate) a user', description: 'Allowed roles: ADMIN.' })

@@ -37,19 +37,16 @@ export type CategorySumAggregateOutputType = {
 export type CategoryMinAggregateOutputType = {
   id: number | null
   type: string | null
-  isRechargeable: boolean | null
 }
 
 export type CategoryMaxAggregateOutputType = {
   id: number | null
   type: string | null
-  isRechargeable: boolean | null
 }
 
 export type CategoryCountAggregateOutputType = {
   id: number
   type: number
-  isRechargeable: number
   _all: number
 }
 
@@ -65,19 +62,16 @@ export type CategorySumAggregateInputType = {
 export type CategoryMinAggregateInputType = {
   id?: true
   type?: true
-  isRechargeable?: true
 }
 
 export type CategoryMaxAggregateInputType = {
   id?: true
   type?: true
-  isRechargeable?: true
 }
 
 export type CategoryCountAggregateInputType = {
   id?: true
   type?: true
-  isRechargeable?: true
   _all?: true
 }
 
@@ -170,7 +164,6 @@ export type CategoryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type CategoryGroupByOutputType = {
   id: number
   type: string
-  isRechargeable: boolean
   _count: CategoryCountAggregateOutputType | null
   _avg: CategoryAvgAggregateOutputType | null
   _sum: CategorySumAggregateOutputType | null
@@ -199,14 +192,12 @@ export type CategoryWhereInput = {
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   id?: Prisma.IntFilter<"Category"> | number
   type?: Prisma.StringFilter<"Category"> | string
-  isRechargeable?: Prisma.BoolFilter<"Category"> | boolean
   items?: Prisma.ItemListRelationFilter
 }
 
 export type CategoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  isRechargeable?: Prisma.SortOrder
   items?: Prisma.ItemOrderByRelationAggregateInput
 }
 
@@ -216,14 +207,12 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CategoryWhereInput[]
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   type?: Prisma.StringFilter<"Category"> | string
-  isRechargeable?: Prisma.BoolFilter<"Category"> | boolean
   items?: Prisma.ItemListRelationFilter
 }, "id">
 
 export type CategoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  isRechargeable?: Prisma.SortOrder
   _count?: Prisma.CategoryCountOrderByAggregateInput
   _avg?: Prisma.CategoryAvgOrderByAggregateInput
   _max?: Prisma.CategoryMaxOrderByAggregateInput
@@ -237,56 +226,47 @@ export type CategoryScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CategoryScalarWhereWithAggregatesInput | Prisma.CategoryScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Category"> | number
   type?: Prisma.StringWithAggregatesFilter<"Category"> | string
-  isRechargeable?: Prisma.BoolWithAggregatesFilter<"Category"> | boolean
 }
 
 export type CategoryCreateInput = {
   type: string
-  isRechargeable?: boolean
   items?: Prisma.ItemCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateInput = {
   id?: number
   type: string
-  isRechargeable?: boolean
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   items?: Prisma.ItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   items?: Prisma.ItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryCreateManyInput = {
   id?: number
   type: string
-  isRechargeable?: boolean
 }
 
 export type CategoryUpdateManyMutationInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type CategoryUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type CategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  isRechargeable?: Prisma.SortOrder
 }
 
 export type CategoryAvgOrderByAggregateInput = {
@@ -296,13 +276,11 @@ export type CategoryAvgOrderByAggregateInput = {
 export type CategoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  isRechargeable?: Prisma.SortOrder
 }
 
 export type CategoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  isRechargeable?: Prisma.SortOrder
 }
 
 export type CategorySumOrderByAggregateInput = {
@@ -330,13 +308,11 @@ export type CategoryUpdateOneRequiredWithoutItemsNestedInput = {
 
 export type CategoryCreateWithoutItemsInput = {
   type: string
-  isRechargeable?: boolean
 }
 
 export type CategoryUncheckedCreateWithoutItemsInput = {
   id?: number
   type: string
-  isRechargeable?: boolean
 }
 
 export type CategoryCreateOrConnectWithoutItemsInput = {
@@ -357,13 +333,11 @@ export type CategoryUpdateToOneWithWhereWithoutItemsInput = {
 
 export type CategoryUpdateWithoutItemsInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type CategoryUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.StringFieldUpdateOperationsInput | string
-  isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -400,7 +374,6 @@ export type CategoryCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.
 export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   type?: boolean
-  isRechargeable?: boolean
   items?: boolean | Prisma.Category$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
@@ -408,22 +381,19 @@ export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type CategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   type?: boolean
-  isRechargeable?: boolean
 }, ExtArgs["result"]["category"]>
 
 export type CategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   type?: boolean
-  isRechargeable?: boolean
 }, ExtArgs["result"]["category"]>
 
 export type CategorySelectScalar = {
   id?: boolean
   type?: boolean
-  isRechargeable?: boolean
 }
 
-export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "isRechargeable", ExtArgs["result"]["category"]>
+export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type", ExtArgs["result"]["category"]>
 export type CategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | Prisma.Category$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
@@ -439,7 +409,6 @@ export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     type: string
-    isRechargeable: boolean
   }, ExtArgs["result"]["category"]>
   composites: {}
 }
@@ -866,7 +835,6 @@ export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime
 export interface CategoryFieldRefs {
   readonly id: Prisma.FieldRef<"Category", 'Int'>
   readonly type: Prisma.FieldRef<"Category", 'String'>
-  readonly isRechargeable: Prisma.FieldRef<"Category", 'Boolean'>
 }
     
 

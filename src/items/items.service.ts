@@ -67,6 +67,16 @@ private async requireActiveGrandma(id: number) {
 
 async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
   if (dto.image !== undefined) await requireUploadedImage(dto.image);
+  if (dto.price !== undefined) {
+    // السعر يحدّد أوزان توزيع الـ 90% بين الجدّات داخل الصندوق، فلا يُغيَّر أثناء وجود طلبات مفتوحة تحويه
+    const open = await this.prisma.orderItem.count({
+      where: {
+        order: { status: { in: [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] } },
+        box: { boxItems: { some: { itemId: id } } },
+      },
+    });
+    if (open) throw new ConflictException('Price cannot change while open orders contain this item in a box.');
+  }
   const item = await this.prisma.item.update({
     where: { id, ...(user.role === Role.ADMIN ? {} : { grandMotherId: user.userId }) },
     data: dto,
@@ -105,4 +115,23 @@ async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
   }
   await invalidateCatalog(this.cache, [...catalogKeys, boxesKey, grandmaOfMonthKey]);
 }
+  private async requireItemOf(grandmaId: number, id: number) {
+    const item = await this.prisma.item.findFirst({ where: { id, grandMotherId: grandmaId }, select: { id: true } });
+    if (!item) throw new NotFoundException('Item not found for this grandma.');
+  }
+
+  createForGrandma(admin: AuthIdentity, grandmaId: number, dto: CreateItemDto) {
+    return this.create(admin, { ...dto, grandMotherId: grandmaId });
+  }
+
+  async updateForGrandma(admin: AuthIdentity, grandmaId: number, id: number, dto: UpdateItemDto) {
+    await this.requireItemOf(grandmaId, id);
+    return this.update(admin, id, dto);
+  }
+
+  async removeForGrandma(admin: AuthIdentity, grandmaId: number, id: number) {
+    await this.requireItemOf(grandmaId, id);
+    return this.remove(admin, id);
+  }
+  
 }

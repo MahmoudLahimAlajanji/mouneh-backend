@@ -11,6 +11,7 @@ import { BoxesService } from './boxes.service';
 import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
 import { AuthIdentity, CurrentUser } from '../common/decorators/current-user.decorator';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @ApiTags('Boxes')
 @Controller('boxes')
@@ -30,6 +31,10 @@ listAll(@Query() query: BoxQueryDto) { return this.boxes.list(query, true); }
 @Roles(Role.GRANDMA)
 @ApiBearerAuth()
 mine(@CurrentUser() user: AuthIdentity) { return this.boxes.mine(user.userId); }
+
+@Get('popular')
+@Public()
+popular(@Query() query: PaginationDto) { return this.boxes.popular(query); }
 
 @Get(':id')
 @Public()

@@ -12,7 +12,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../generated/prisma/client';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -68,51 +67,7 @@ export class UsersController {
     return this.usersService.uploadAvatar(user.userId, file);
   }
 
-  // ---------- صور الجدّة ----------
-
-  @Get('profile/photos')
-  @Roles(Role.GRANDMA)
-  @ApiOperation({ summary: 'List my gallery photos', description: 'Allowed roles: GRANDMA.' })
-  @ApiResponse({ status: 200, description: 'Grandma gallery photos.' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-  @ApiResponse({ status: 403, description: 'Role not allowed.' })
-  listPhotos(@CurrentUser() user: AuthUser) {
-    return this.usersService.listPhotos(user.userId);
-  }
-
-  @Post('profile/photos')
-  @Roles(Role.GRANDMA)
-  @UseInterceptors(FileInterceptor('file', imageUploadOptions), UploadCleanupInterceptor)
-  @ApiOperation({ summary: 'Add a gallery photo', description: 'Allowed roles: GRANDMA.' })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['file'],
-      properties: {
-        file: { type: 'string', format: 'binary', description: 'Image file (jpg, jpeg, png or webp), max 2 MB.' },
-      },
-    },
-  })
-  @ApiResponse({ status: 201, description: 'Photo added.' })
-  @ApiResponse({ status: 400, description: 'Validation failed.' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-  @ApiResponse({ status: 403, description: 'Role not allowed.' })
-  addPhoto(@CurrentUser() user: AuthUser, @UploadedFile(new ImageUploadPipe()) file: UploadFile) {
-    return this.usersService.addPhoto(user.userId, file);
-  }
-
-  @Delete('profile/photos/:id')
-  @Roles(Role.GRANDMA)
-  @HttpCode(204)
-  @ApiOperation({ summary: 'Delete a gallery photo', description: 'Allowed roles: GRANDMA.' })
-  @ApiResponse({ status: 204, description: 'Photo deleted.' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-  @ApiResponse({ status: 403, description: 'Role not allowed.' })
-  @ApiResponse({ status: 404, description: 'Resource not found.' })
-  removePhoto(@CurrentUser() user: AuthUser, @Param('id', ParseIdPipe) id: number) {
-    return this.usersService.removePhoto(user.userId, id);
-  }
+  
   // ---------- عناوين التوصيل ----------
 
   @Get('addresses')

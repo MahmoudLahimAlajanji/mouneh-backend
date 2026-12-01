@@ -1,12 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
-import { Role } from '../generated/prisma/client';
+import { Prisma, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import {type UploadFile, uploadUrl } from '../common/uploads';
+import { CreateGrandmaDto } from './dto/create-grandma.dto';
+import { BCRYPT_ROUNDS } from '../auth/auth.constants';
 
 // passwordHash لا يظهر في أي رد
 const userSelect = {
@@ -19,7 +22,6 @@ const userSelect = {
   createdAt: true,
 } as const;
 
-const photoSelect = { id: true, avatarUrl: true, createdAt: true } as const;
 
 @Injectable()
 export class UsersService {
@@ -27,24 +29,18 @@ export class UsersService {
 
   // ---------- الملف الشخصي ----------
 
-  async getMe(userId: number) {
+    async getMe(userId: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
         ...userSelect,
-        profile: {
-          select: {
-            caption: true,
-            bio: true,
-            avatarUrl: true,
-            photos: { select: photoSelect, orderBy: { createdAt: 'desc' } },
-          },
-        },
+        profile: { select: { caption: true, bio: true, avatarUrl: true } },
       },
     });
     if (!user) throw new NotFoundException('User not found');
     return user;
   }
+
 
   async updateProfile(userId: number, dto: UpdateProfileDto) {
     const profileData = { caption: dto.caption, bio: dto.bio };
@@ -82,48 +78,6 @@ async uploadAvatar(userId: number, file: UploadFile) {
 
     await this.removeFile(previous?.avatarUrl);
     return { avatarUrl };
-  }
-
-  // ---------- صور الجدّة ----------
-
-  listPhotos(userId: number) {
-    return this.prisma.grandmaPhoto.findMany({
-      where: { profile: { userId } },
-      select: photoSelect,
-      orderBy: { createdAt: 'desc' },
-    });
-  }
-
-async addPhoto(userId: number, file: UploadFile) {
-  const avatarUrl = uploadUrl(file, 'images');
-
-    try {
-      const profile = await this.prisma.profile.upsert({
-        where: { userId },
-        create: { userId },
-        update: {},
-        select: { id: true },
-      });
-      return await this.prisma.grandmaPhoto.create({
-        data: { profileId: profile.id, avatarUrl },
-        select: photoSelect,
-      });
-    } catch (error) {
-      await this.removeFile(avatarUrl);
-      throw error;
-    }
-  }
-
-  async removePhoto(userId: number, id: number) {
-    // الملكية: الجدّة تحذف صورها فقط
-    const photo = await this.prisma.grandmaPhoto.findFirst({
-      where: { id, profile: { userId } },
-      select: { id: true, avatarUrl: true },
-    });
-    if (!photo) throw new NotFoundException('Photo not found');
-
-    await this.prisma.grandmaPhoto.delete({ where: { id } });
-    await this.removeFile(photo.avatarUrl);
   }
 
   // ---------- عناوين التوصيل ----------
@@ -273,5 +227,31 @@ async uploadGrandmaAvatar(id: number, file: UploadFile) {
   private async removeFile(url?: string | null) {
     if (!url || !url.startsWith('/uploads/')) return;
     await unlink(join(process.cwd(), url)).catch(() => undefined);
+  }
+
+    async createGrandma(dto: CreateGrandmaDto) {
+    if (Buffer.byteLength(dto.password, 'utf8') > 72) {
+      throw new BadRequestException('Password must be at most 72 UTF-8 bytes.');
+    }
+    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+    try {
+      return await this.prisma.user.create({
+        data: {
+          email: dto.email,
+          fullName: dto.fullName,
+          phone: dto.phone,
+          role: Role.GRANDMA,
+          passwordHash,
+          wallet: { create: {} },
+          profile: { create: { caption: dto.caption, bio: dto.bio } },
+        },
+        select: { ...userSelect, profile: { select: { caption: true, bio: true, avatarUrl: true } } },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Email is already registered.');
+      }
+      throw error;
+    }
   }
 }

@@ -54,7 +54,6 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Profile: 'Profile',
-  GrandmaPhoto: 'GrandmaPhoto',
   Address: 'Address',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
@@ -131,16 +130,6 @@ export const ProfileScalarFieldEnum = {
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
 
 
-export const GrandmaPhotoScalarFieldEnum = {
-  id: 'id',
-  profileId: 'profileId',
-  avatarUrl: 'avatarUrl',
-  createdAt: 'createdAt'
-} as const
-
-export type GrandmaPhotoScalarFieldEnum = (typeof GrandmaPhotoScalarFieldEnum)[keyof typeof GrandmaPhotoScalarFieldEnum]
-
-
 export const AddressScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -182,8 +171,7 @@ export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFi
 
 export const CategoryScalarFieldEnum = {
   id: 'id',
-  type: 'type',
-  isRechargeable: 'isRechargeable'
+  type: 'type'
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
@@ -201,7 +189,8 @@ export const ItemScalarFieldEnum = {
   season: 'season',
   stockQuantity: 'stockQuantity',
   story: 'story',
-  recipe: 'recipe'
+  recipe: 'recipe',
+  isRechargeable: 'isRechargeable'
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
@@ -211,7 +200,6 @@ export const VoiceMessageScalarFieldEnum = {
   id: 'id',
   title: 'title',
   audioUrl: 'audioUrl',
-  durationSec: 'durationSec',
   qrToken: 'qrToken',
   scanCount: 'scanCount',
   createdAt: 'createdAt',

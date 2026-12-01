@@ -89,4 +89,36 @@ update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, 
 remove(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number) {
   return this.items.remove(user , id);
 }
+
+  @Post('grandma/:grandmaId')
+  @Roles(Role.ADMIN)
+  createForGrandma(
+    @CurrentUser() admin: AuthIdentity,
+    @Param('grandmaId', ParseIdPipe) grandmaId: number,
+    @Body() dto: CreateItemDto,
+  ) {
+    return this.items.createForGrandma(admin, grandmaId, dto);
+  }
+
+  @Patch('grandma/:grandmaId/:id')
+  @Roles(Role.ADMIN)
+  updateForGrandma(
+    @CurrentUser() admin: AuthIdentity,
+    @Param('grandmaId', ParseIdPipe) grandmaId: number,
+    @Param('id', ParseIdPipe) id: number,
+    @Body() dto: UpdateItemDto,
+  ) {
+    return this.items.updateForGrandma(admin, grandmaId, id, dto);
+  }
+
+  @Delete('grandma/:grandmaId/:id')
+  @HttpCode(204)
+  @Roles(Role.ADMIN)
+  removeForGrandma(
+    @CurrentUser() admin: AuthIdentity,
+    @Param('grandmaId', ParseIdPipe) grandmaId: number,
+    @Param('id', ParseIdPipe) id: number,
+  ) {
+    return this.items.removeForGrandma(admin, grandmaId, id);
+  }
 }

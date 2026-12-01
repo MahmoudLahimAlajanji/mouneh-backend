@@ -33,11 +33,6 @@ export type Session = Prisma.SessionModel
  */
 export type Profile = Prisma.ProfileModel
 /**
- * Model GrandmaPhoto
- * 
- */
-export type GrandmaPhoto = Prisma.GrandmaPhotoModel
-/**
  * Model Address
  * 
  */

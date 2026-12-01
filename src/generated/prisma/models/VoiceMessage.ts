@@ -28,14 +28,12 @@ export type AggregateVoiceMessage = {
 
 export type VoiceMessageAvgAggregateOutputType = {
   id: number | null
-  durationSec: number | null
   scanCount: number | null
   grandmaId: number | null
 }
 
 export type VoiceMessageSumAggregateOutputType = {
   id: number | null
-  durationSec: number | null
   scanCount: number | null
   grandmaId: number | null
 }
@@ -44,7 +42,6 @@ export type VoiceMessageMinAggregateOutputType = {
   id: number | null
   title: string | null
   audioUrl: string | null
-  durationSec: number | null
   qrToken: string | null
   scanCount: number | null
   createdAt: Date | null
@@ -55,7 +52,6 @@ export type VoiceMessageMaxAggregateOutputType = {
   id: number | null
   title: string | null
   audioUrl: string | null
-  durationSec: number | null
   qrToken: string | null
   scanCount: number | null
   createdAt: Date | null
@@ -66,7 +62,6 @@ export type VoiceMessageCountAggregateOutputType = {
   id: number
   title: number
   audioUrl: number
-  durationSec: number
   qrToken: number
   scanCount: number
   createdAt: number
@@ -77,14 +72,12 @@ export type VoiceMessageCountAggregateOutputType = {
 
 export type VoiceMessageAvgAggregateInputType = {
   id?: true
-  durationSec?: true
   scanCount?: true
   grandmaId?: true
 }
 
 export type VoiceMessageSumAggregateInputType = {
   id?: true
-  durationSec?: true
   scanCount?: true
   grandmaId?: true
 }
@@ -93,7 +86,6 @@ export type VoiceMessageMinAggregateInputType = {
   id?: true
   title?: true
   audioUrl?: true
-  durationSec?: true
   qrToken?: true
   scanCount?: true
   createdAt?: true
@@ -104,7 +96,6 @@ export type VoiceMessageMaxAggregateInputType = {
   id?: true
   title?: true
   audioUrl?: true
-  durationSec?: true
   qrToken?: true
   scanCount?: true
   createdAt?: true
@@ -115,7 +106,6 @@ export type VoiceMessageCountAggregateInputType = {
   id?: true
   title?: true
   audioUrl?: true
-  durationSec?: true
   qrToken?: true
   scanCount?: true
   createdAt?: true
@@ -213,7 +203,6 @@ export type VoiceMessageGroupByOutputType = {
   id: number
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount: number
   createdAt: Date
@@ -247,7 +236,6 @@ export type VoiceMessageWhereInput = {
   id?: Prisma.IntFilter<"VoiceMessage"> | number
   title?: Prisma.StringFilter<"VoiceMessage"> | string
   audioUrl?: Prisma.StringFilter<"VoiceMessage"> | string
-  durationSec?: Prisma.IntFilter<"VoiceMessage"> | number
   qrToken?: Prisma.StringFilter<"VoiceMessage"> | string
   scanCount?: Prisma.IntFilter<"VoiceMessage"> | number
   createdAt?: Prisma.DateTimeFilter<"VoiceMessage"> | Date | string
@@ -260,7 +248,6 @@ export type VoiceMessageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   qrToken?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -277,7 +264,6 @@ export type VoiceMessageWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.VoiceMessageWhereInput | Prisma.VoiceMessageWhereInput[]
   title?: Prisma.StringFilter<"VoiceMessage"> | string
   audioUrl?: Prisma.StringFilter<"VoiceMessage"> | string
-  durationSec?: Prisma.IntFilter<"VoiceMessage"> | number
   scanCount?: Prisma.IntFilter<"VoiceMessage"> | number
   createdAt?: Prisma.DateTimeFilter<"VoiceMessage"> | Date | string
   grandmaId?: Prisma.IntNullableFilter<"VoiceMessage"> | number | null
@@ -289,7 +275,6 @@ export type VoiceMessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   qrToken?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -308,7 +293,6 @@ export type VoiceMessageScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"VoiceMessage"> | number
   title?: Prisma.StringWithAggregatesFilter<"VoiceMessage"> | string
   audioUrl?: Prisma.StringWithAggregatesFilter<"VoiceMessage"> | string
-  durationSec?: Prisma.IntWithAggregatesFilter<"VoiceMessage"> | number
   qrToken?: Prisma.StringWithAggregatesFilter<"VoiceMessage"> | string
   scanCount?: Prisma.IntWithAggregatesFilter<"VoiceMessage"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"VoiceMessage"> | Date | string
@@ -318,7 +302,6 @@ export type VoiceMessageScalarWhereWithAggregatesInput = {
 export type VoiceMessageCreateInput = {
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -330,7 +313,6 @@ export type VoiceMessageUncheckedCreateInput = {
   id?: number
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -341,7 +323,6 @@ export type VoiceMessageUncheckedCreateInput = {
 export type VoiceMessageUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -353,7 +334,6 @@ export type VoiceMessageUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -365,7 +345,6 @@ export type VoiceMessageCreateManyInput = {
   id?: number
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -375,7 +354,6 @@ export type VoiceMessageCreateManyInput = {
 export type VoiceMessageUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -385,7 +363,6 @@ export type VoiceMessageUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -406,7 +383,6 @@ export type VoiceMessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   qrToken?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -415,7 +391,6 @@ export type VoiceMessageCountOrderByAggregateInput = {
 
 export type VoiceMessageAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   grandmaId?: Prisma.SortOrder
 }
@@ -424,7 +399,6 @@ export type VoiceMessageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   qrToken?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -435,7 +409,6 @@ export type VoiceMessageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   qrToken?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -444,7 +417,6 @@ export type VoiceMessageMinOrderByAggregateInput = {
 
 export type VoiceMessageSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  durationSec?: Prisma.SortOrder
   scanCount?: Prisma.SortOrder
   grandmaId?: Prisma.SortOrder
 }
@@ -513,7 +485,6 @@ export type VoiceMessageUpdateOneRequiredWithoutBoxesNestedInput = {
 export type VoiceMessageCreateWithoutGrandmaInput = {
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -524,7 +495,6 @@ export type VoiceMessageUncheckedCreateWithoutGrandmaInput = {
   id?: number
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -564,7 +534,6 @@ export type VoiceMessageScalarWhereInput = {
   id?: Prisma.IntFilter<"VoiceMessage"> | number
   title?: Prisma.StringFilter<"VoiceMessage"> | string
   audioUrl?: Prisma.StringFilter<"VoiceMessage"> | string
-  durationSec?: Prisma.IntFilter<"VoiceMessage"> | number
   qrToken?: Prisma.StringFilter<"VoiceMessage"> | string
   scanCount?: Prisma.IntFilter<"VoiceMessage"> | number
   createdAt?: Prisma.DateTimeFilter<"VoiceMessage"> | Date | string
@@ -574,7 +543,6 @@ export type VoiceMessageScalarWhereInput = {
 export type VoiceMessageCreateWithoutBoxesInput = {
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -585,7 +553,6 @@ export type VoiceMessageUncheckedCreateWithoutBoxesInput = {
   id?: number
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -611,7 +578,6 @@ export type VoiceMessageUpdateToOneWithWhereWithoutBoxesInput = {
 export type VoiceMessageUpdateWithoutBoxesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -622,7 +588,6 @@ export type VoiceMessageUncheckedUpdateWithoutBoxesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -633,7 +598,6 @@ export type VoiceMessageCreateManyGrandmaInput = {
   id?: number
   title: string
   audioUrl: string
-  durationSec: number
   qrToken: string
   scanCount?: number
   createdAt?: Date | string
@@ -642,7 +606,6 @@ export type VoiceMessageCreateManyGrandmaInput = {
 export type VoiceMessageUpdateWithoutGrandmaInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -653,7 +616,6 @@ export type VoiceMessageUncheckedUpdateWithoutGrandmaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -664,7 +626,6 @@ export type VoiceMessageUncheckedUpdateManyWithoutGrandmaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  durationSec?: Prisma.IntFieldUpdateOperationsInput | number
   qrToken?: Prisma.StringFieldUpdateOperationsInput | string
   scanCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,7 +666,6 @@ export type VoiceMessageSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   title?: boolean
   audioUrl?: boolean
-  durationSec?: boolean
   qrToken?: boolean
   scanCount?: boolean
   createdAt?: boolean
@@ -719,7 +679,6 @@ export type VoiceMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   title?: boolean
   audioUrl?: boolean
-  durationSec?: boolean
   qrToken?: boolean
   scanCount?: boolean
   createdAt?: boolean
@@ -731,7 +690,6 @@ export type VoiceMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   title?: boolean
   audioUrl?: boolean
-  durationSec?: boolean
   qrToken?: boolean
   scanCount?: boolean
   createdAt?: boolean
@@ -743,14 +701,13 @@ export type VoiceMessageSelectScalar = {
   id?: boolean
   title?: boolean
   audioUrl?: boolean
-  durationSec?: boolean
   qrToken?: boolean
   scanCount?: boolean
   createdAt?: boolean
   grandmaId?: boolean
 }
 
-export type VoiceMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "audioUrl" | "durationSec" | "qrToken" | "scanCount" | "createdAt" | "grandmaId", ExtArgs["result"]["voiceMessage"]>
+export type VoiceMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "audioUrl" | "qrToken" | "scanCount" | "createdAt" | "grandmaId", ExtArgs["result"]["voiceMessage"]>
 export type VoiceMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grandma?: boolean | Prisma.VoiceMessage$grandmaArgs<ExtArgs>
   boxes?: boolean | Prisma.VoiceMessage$boxesArgs<ExtArgs>
@@ -773,7 +730,6 @@ export type $VoiceMessagePayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: number
     title: string
     audioUrl: string
-    durationSec: number
     qrToken: string
     scanCount: number
     createdAt: Date
@@ -1206,7 +1162,6 @@ export interface VoiceMessageFieldRefs {
   readonly id: Prisma.FieldRef<"VoiceMessage", 'Int'>
   readonly title: Prisma.FieldRef<"VoiceMessage", 'String'>
   readonly audioUrl: Prisma.FieldRef<"VoiceMessage", 'String'>
-  readonly durationSec: Prisma.FieldRef<"VoiceMessage", 'Int'>
   readonly qrToken: Prisma.FieldRef<"VoiceMessage", 'String'>
   readonly scanCount: Prisma.FieldRef<"VoiceMessage", 'Int'>
   readonly createdAt: Prisma.FieldRef<"VoiceMessage", 'DateTime'>

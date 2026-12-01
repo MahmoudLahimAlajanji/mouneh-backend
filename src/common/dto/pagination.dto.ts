@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class PaginationDto {
@@ -21,6 +21,7 @@ export class PaginationDto {
   @IsOptional()
   @IsString()
   @ApiPropertyOptional({ description: 'Free-text search term.', example: 'jam' })
+  @MaxLength(100)
   search?: string;
   
 get skip(): number {

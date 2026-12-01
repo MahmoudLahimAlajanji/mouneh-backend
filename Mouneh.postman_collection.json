@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "84c872e4-f361-4184-bea7-855c4323be73",
     "name": "Mouneh API — Full Test Suite (v2.1)",
-    "description": "مجموعة اختبارات كاملة لـ Mouneh API (NestJS، البادئة /api).\n\n**التشغيل:** شغّل السيرفر مع الـ Seed، ثم Collection Runner بالترتيب مع Delay = 1000ms. ضع مجلد `sample-assets/` (avatar.png, photo1.png, photo2.png, jar.png, box.png, fake.png, voice.wav) كمجلد العمل لـ Postman (Settings ← Working directory).\n**ملاحظات:** الـ Throttler بالذاكرة فأعد تشغيل السيرفر بين جولتين؛ عمر access token هو 15 دقيقة (المجلد 14.0 يجدّد التوكنات).\n**الترتيب:** 1–13 سيناريوهات النجاح المتسلسلة، 14 الصلاحيات (401/403)، 15 التحقق (400)، 16 عدم الوجود والتعارض (404/409).\n**المتغيّرات:** baseUrl, adminToken, userToken (=customerToken), productId, orderId وغيرها تُملأ تلقائياً من سكربتات ما بعد الاستجابة.",
+    "description": "مجموعة اختبارات كاملة لـ Mouneh API (NestJS، البادئة /api).\n\n**التشغيل:** شغّل السيرفر مع الـ Seed، ثم Collection Runner بالترتيب مع Delay = 1000ms. ضع مجلد `sample-assets/` (avatar.png, jar.png, box.png, fake.png, voice.wav) كمجلد العمل لـ Postman (Settings ← Working directory).\n**ملاحظات:** الـ Throttler بالذاكرة فأعد تشغيل السيرفر بين جولتين؛ عمر access token هو 15 دقيقة (المجلد 14.0 يجدّد التوكنات).\n**الترتيب:** 1–13 سيناريوهات النجاح المتسلسلة، 14 الصلاحيات (401/403)، 15 التحقق (400)، 16 عدم الوجود والتعارض (404/409)، 17 الميزات الجديدة (إدارة الجدات والمنتجات من المدير، قائمة طلبات المدير، الصناديق والجدات الأكثر طلباً، عدّاد الصندوق).\n**المتغيّرات:** baseUrl, adminToken, userToken (=customerToken), productId, orderId وغيرها تُملأ تلقائياً من سكربتات ما بعد الاستجابة.\n\n**ملاحظة:** رفع الرسالة الصوتية: file + title (+ grandmaId للمدير) فقط — لا يوجد durationSec. شغّل الـ Runner على قاعدة نظيفة (migrate reset + seed) وأعد تشغيل السيرفر قبل كل جولة.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -378,16 +378,6 @@
       "type": "string"
     },
     {
-      "key": "photo2Id",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "photoId",
-      "value": "",
-      "type": "string"
-    },
-    {
       "key": "productId",
       "value": "",
       "type": "string"
@@ -504,6 +494,56 @@
     },
     {
       "key": "voiceMessageId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newGrandmaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newGrandmaEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newGrandmaToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cat17Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemImage17",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "boxImage17",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newItem2Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newBoxId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cOrderId",
       "value": "",
       "type": "string"
     }
@@ -1249,7 +1289,7 @@
       ]
     },
     {
-      "name": "02 - الملفات الشخصية والصور وعناوين التوصيل",
+      "name": "02 - الملفات الشخصية وعناوين التوصيل",
       "description": "رفع الملفات: اسم حقل الملف دائماً `file`. السيرفر يتحقق من **محتوى** الملف (magic bytes) وليس الامتداد فقط، لذلك استخدم الملفات الجاهزة في `sample-assets/` (PNG حقيقي و WAV حقيقي). الحد: صورة 2MB، صوت 10MB. في Postman اختر الملف يدوياً في حقل form-data إذا لم يُحمَّل تلقائياً.",
       "item": [
         {
@@ -1352,218 +1392,6 @@
                 }
               ]
             }
-          }
-        },
-        {
-          "name": "2.3 Grandma: Add Photo #1",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
-                  "const j = pm.response.json();",
-                  "pm.collectionVariables.set('photoId', j.id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{grandmaToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me/profile/photos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users",
-                "me",
-                "profile",
-                "photos"
-              ]
-            },
-            "description": "**الدور:** Grandma\n\n**الهدف:** إضافة صورة إضافية (GrandmaPhoto).\n\n**المتوقع:** HTTP 201 — يرجع {id, avatarUrl, createdAt}.",
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": "sample-assets/photo1.png"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "2.4 Grandma: Add Photo #2",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
-                  "const j = pm.response.json();",
-                  "pm.collectionVariables.set('photo2Id', j.id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{grandmaToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me/profile/photos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users",
-                "me",
-                "profile",
-                "photos"
-              ]
-            },
-            "description": "**الدور:** Grandma\n\n**الهدف:** صورة إضافية ثانية.\n\n**المتوقع:** HTTP 201 — 201 مع id جديد.",
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": "sample-assets/photo2.png"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "2.5 Grandma: List Photos",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
-                  "pm.test('2 photos', () => pm.expect(j.length).to.eql(2));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{grandmaToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me/profile/photos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users",
-                "me",
-                "profile",
-                "photos"
-              ]
-            },
-            "description": "**الدور:** Grandma\n\n**الهدف:** عرض صور الجدة.\n\n**المتوقع:** HTTP 200 — صورتان."
-          }
-        },
-        {
-          "name": "2.6 Grandma: Delete Photo #2",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{grandmaToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me/profile/photos/{{photo2Id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users",
-                "me",
-                "profile",
-                "photos",
-                "{{photo2Id}}"
-              ]
-            },
-            "description": "**الدور:** Grandma\n\n**الهدف:** حذف صورة (الجدة تحذف صورها فقط).\n\n**المتوقع:** HTTP 204 — 204 بدون body.\n\n**تحقق إضافي:** السجل والملف حُذفا."
-          }
-        },
-        {
-          "name": "2.7 Customer cannot list grandma photos",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{customerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/users/me/profile/photos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users",
-                "me",
-                "profile",
-                "photos"
-              ]
-            },
-            "description": "**الدور:** Customer\n\n**الهدف:** هذا المسار للجدات فقط.\n\n**المتوقع:** HTTP 403 — 403 Forbidden."
           }
         },
         {
@@ -2063,7 +1891,7 @@
                 "exec": [
                   "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
                   "const j = pm.response.json();",
-                  "pm.expect(j.isRechargeable).to.be.false;",
+                  "pm.expect(j).to.not.have.property('isRechargeable');",
                   "pm.collectionVariables.set('categoryId', j.id);"
                 ]
               }
@@ -2091,10 +1919,10 @@
                 "categories"
               ]
             },
-            "description": "**الدور:** Admin\n\n**الهدف:** إنشاء تصنيف غير قابل لإعادة التعبئة.\n\n**المتوقع:** HTTP 201 — isRechargeable=false.",
+            "description": "**الدور:** Admin\n\n**الهدف:** إنشاء تصنيف .\n\n**المتوقع:** HTTP 201 — التصنيف بدون isRechargeable (انتقل الحقل إلى المنتج).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"مونة الموسم\",\n  \"isRechargeable\": false\n}",
+              "raw": "{\n  \"type\": \"مونة الموسم\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2113,7 +1941,7 @@
                 "exec": [
                   "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
                   "const j = pm.response.json();",
-                  "pm.expect(j.isRechargeable).to.be.true;",
+                  "pm.expect(j).to.not.have.property('isRechargeable');",
                   "pm.collectionVariables.set('category2Id', j.id);"
                 ]
               }
@@ -2141,10 +1969,10 @@
                 "categories"
               ]
             },
-            "description": "**الدور:** Admin\n\n**الهدف:** تصنيف قابل لإعادة التعبئة (اختبار الحقل isRechargeable).\n\n**المتوقع:** HTTP 201 — isRechargeable=true.",
+            "description": "**الدور:** Admin\n\n**الهدف:** إنشاء تصنيف.\n\n**المتوقع:** HTTP 201 — التصنيف بدون isRechargeable (انتقل الحقل إلى المنتج).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"وجبات بيتية\",\n  \"isRechargeable\": true\n}",
+              "raw": "{\n  \"type\": \"وجبات بيتية\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2294,14 +2122,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"تصنيف مؤقت للحذف\",\n  \"isRechargeable\": false\n}",
+              "raw": "{\n  \"type\": \"تصنيف مؤقت للحذف\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "**الدور:** Admin\n\n**الهدف:** Admin: Create temp category (للحذف)\n\n**المتوقع:** HTTP 201"
+            "description": "**الدور:** Admin\n\n**الهدف:** Admin: Create temp category (للحذف)\n\n**المتوقع:** HTTP 201 — التصنيف بدون isRechargeable (انتقل الحقل إلى المنتج)."
           }
         },
         {
@@ -3198,11 +3026,6 @@
                   "key": "title",
                   "value": "وصية أم أحمد لصندوق شتاء الشام",
                   "type": "text"
-                },
-                {
-                  "key": "durationSec",
-                  "value": "12",
-                  "type": "text"
                 }
               ]
             }
@@ -3329,11 +3152,6 @@
                   "type": "text"
                 },
                 {
-                  "key": "durationSec",
-                  "value": "8",
-                  "type": "text"
-                },
-                {
                   "key": "grandmaId",
                   "value": "{{grandma2Id}}",
                   "type": "text"
@@ -3389,11 +3207,6 @@
                 {
                   "key": "title",
                   "value": "رسالة عامة بلا صاحبة",
-                  "type": "text"
-                },
-                {
-                  "key": "durationSec",
-                  "value": "6",
                   "type": "text"
                 }
               ]
@@ -4476,7 +4289,7 @@
                   "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
                   "pm.expect(j.profile.caption).to.include('أم أحمد');",
-                  "pm.expect(j.profile.photos).to.have.length(1);",
+                  "pm.expect(j.profile).to.not.have.property('photos');",
                   "pm.expect(j.items).to.have.length(6);"
                 ]
               }
@@ -4496,7 +4309,7 @@
                 "{{grandmaId}}"
               ]
             },
-            "description": "**الدور:** Public\n\n**الهدف:** ملف الجدة العام.\n\n**المتوقع:** HTTP 200 — caption + 1 صورة + 6 منتجات."
+            "description": "**الدور:** Public\n\n**الهدف:** ملف الجدة العام.\n\n**المتوقع:** HTTP 200 — caption + 6 منتجات، ولا يوجد حقل photos."
           }
         },
         {
@@ -9966,11 +9779,6 @@
                   "key": "title",
                   "value": "x",
                   "type": "text"
-                },
-                {
-                  "key": "durationSec",
-                  "value": "5",
-                  "type": "text"
                 }
               ]
             }
@@ -10357,11 +10165,6 @@
                 {
                   "key": "title",
                   "value": "رسالة أم خالد",
-                  "type": "text"
-                },
-                {
-                  "key": "durationSec",
-                  "value": "10",
                   "type": "text"
                 }
               ]
@@ -12951,302 +12754,6 @@
               }
             },
             {
-              "name": "14.2.4 GET /users/me/profile/photos — بدون توكن → 401",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(401); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "description": "**الدور:** Public (بدون توكن)\n\n**الهدف:** نداء GET /users/me/profile/photos بدون Authorization.\n\n**المتوقع:** HTTP 401 — Access token is required."
-              }
-            },
-            {
-              "name": "14.2.5 GET /users/me/profile/photos — Customer غير مخوّل → 403",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{customerToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "description": "**الدور:** Customer\n\n**الهدف:** Customer يحاول تنفيذ عملية لا تخصّ دوره.\n\n**المتوقع:** HTTP 403 — Forbidden resource."
-              }
-            },
-            {
-              "name": "14.2.6 GET /users/me/profile/photos — Admin غير مخوّل → 403",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{adminToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "description": "**الدور:** Admin\n\n**الهدف:** Admin يحاول تنفيذ عملية لا تخصّ دوره.\n\n**المتوقع:** HTTP 403 — Forbidden resource."
-              }
-            },
-            {
-              "name": "14.2.7 POST /users/me/profile/photos — بدون توكن → 401",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(401); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "description": "**الدور:** Public (بدون توكن)\n\n**الهدف:** نداء POST /users/me/profile/photos بدون Authorization.\n\n**المتوقع:** HTTP 401 — Access token is required."
-              }
-            },
-            {
-              "name": "14.2.8 POST /users/me/profile/photos — Customer غير مخوّل → 403",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{customerToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "description": "**الدور:** Customer\n\n**الهدف:** Customer يحاول تنفيذ عملية لا تخصّ دوره.\n\n**المتوقع:** HTTP 403 — Forbidden resource."
-              }
-            },
-            {
-              "name": "14.2.9 POST /users/me/profile/photos — Admin غير مخوّل → 403",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{adminToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "description": "**الدور:** Admin\n\n**الهدف:** Admin يحاول تنفيذ عملية لا تخصّ دوره.\n\n**المتوقع:** HTTP 403 — Forbidden resource."
-              }
-            },
-            {
-              "name": "14.2.10 DELETE /users/me/profile/photos/{{photoId}} — بدون توكن → 401",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(401); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos/{{photoId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos",
-                    "{{photoId}}"
-                  ]
-                },
-                "description": "**الدور:** Public (بدون توكن)\n\n**الهدف:** نداء DELETE /users/me/profile/photos/{{photoId}} بدون Authorization.\n\n**المتوقع:** HTTP 401 — Access token is required."
-              }
-            },
-            {
-              "name": "14.2.11 DELETE /users/me/profile/photos/{{photoId}} — Customer غير مخوّل → 403",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "DELETE",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{customerToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos/{{photoId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos",
-                    "{{photoId}}"
-                  ]
-                },
-                "description": "**الدور:** Customer\n\n**الهدف:** Customer يحاول تنفيذ عملية لا تخصّ دوره.\n\n**المتوقع:** HTTP 403 — Forbidden resource."
-              }
-            },
-            {
               "name": "14.2.12 GET /users/me/addresses — بدون توكن → 401",
               "event": [
                 {
@@ -15463,11 +14970,6 @@
                     {
                       "key": "title",
                       "value": "x",
-                      "type": "text"
-                    },
-                    {
-                      "key": "durationSec",
-                      "value": "5",
                       "type": "text"
                     },
                     {
@@ -18397,144 +17899,6 @@
               }
             },
             {
-              "name": "15.2.7 POST /users/me/profile/photos — بدون ملف → 400",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandmaToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "note",
-                      "value": "no file",
-                      "type": "text"
-                    }
-                  ]
-                },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** POST /users/me/profile/photos — بدون ملف → 400\n\n**المتوقع:** HTTP 400"
-              }
-            },
-            {
-              "name": "15.2.8 POST /users/me/profile/photos — ملف مزوّر → 400",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandmaToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos"
-                  ]
-                },
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "file",
-                      "type": "file",
-                      "src": "sample-assets/fake.png"
-                    }
-                  ]
-                },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** POST /users/me/profile/photos — ملف مزوّر → 400\n\n**المتوقع:** HTTP 400"
-              }
-            },
-            {
-              "name": "15.2.9 DELETE /users/me/profile/photos/abc — ID غير رقمي → 400",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "DELETE",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandmaToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos/abc",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos",
-                    "abc"
-                  ]
-                },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** DELETE /users/me/profile/photos/abc — ID غير رقمي → 400\n\n**المتوقع:** HTTP 400"
-              }
-            },
-            {
               "name": "15.2.10 POST /users/me/addresses — body فارغ → 400",
               "event": [
                 {
@@ -20111,7 +19475,7 @@
               }
             },
             {
-              "name": "15.4.4 POST /categories — isRechargeable ليس boolean → 400",
+              "name": "15.4.4 POST /categories — isRechargeable غير موجود بالتصنيف (حقل زائد) → 400",
               "event": [
                 {
                   "listen": "test",
@@ -20211,7 +19575,7 @@
               }
             },
             {
-              "name": "15.4.6 PATCH /categories/:id — isRechargeable ليس boolean → 400",
+              "name": "15.4.6 PATCH /categories/:id — isRechargeable غير موجود بالتصنيف (حقل زائد) → 400",
               "event": [
                 {
                   "listen": "test",
@@ -22453,6 +21817,57 @@
                       "key": "file",
                       "type": "file",
                       "src": "sample-assets/voice.wav"
+                    }
+                  ]
+                },
+                "description": "**الدور:** Grandma #1\n\n**الهدف:** POST /voice-messages — title مفقود → 400\n\n**المتوقع:** HTTP 400"
+              }
+            },
+            {
+              "name": "15.7.2 POST /voice-messages — durationSec لم يعد مدعوماً (حقل زائد) → 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{grandmaToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/voice-messages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "voice-messages"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "sample-assets/voice.wav"
+                    },
+                    {
+                      "key": "title",
+                      "value": "x",
+                      "type": "text"
                     },
                     {
                       "key": "durationSec",
@@ -22461,114 +21876,7 @@
                     }
                   ]
                 },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** POST /voice-messages — title مفقود → 400\n\n**المتوقع:** HTTP 400"
-              }
-            },
-            {
-              "name": "15.7.2 POST /voice-messages — durationSec مفقود → 400",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandmaToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/voice-messages",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "voice-messages"
-                  ]
-                },
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "file",
-                      "type": "file",
-                      "src": "sample-assets/voice.wav"
-                    },
-                    {
-                      "key": "title",
-                      "value": "x",
-                      "type": "text"
-                    }
-                  ]
-                },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** POST /voice-messages — durationSec مفقود → 400\n\n**المتوقع:** HTTP 400"
-              }
-            },
-            {
-              "name": "15.7.3 POST /voice-messages — durationSec غير رقمي → 400",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandmaToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/voice-messages",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "voice-messages"
-                  ]
-                },
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "file",
-                      "type": "file",
-                      "src": "sample-assets/voice.wav"
-                    },
-                    {
-                      "key": "title",
-                      "value": "x",
-                      "type": "text"
-                    },
-                    {
-                      "key": "durationSec",
-                      "value": "abc",
-                      "type": "text"
-                    }
-                  ]
-                },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** POST /voice-messages — durationSec غير رقمي → 400\n\n**المتوقع:** HTTP 400"
+                "description": "**الهدف:** الحقل durationSec أُزيل من الـ API (غير موجود بالـ schema)، فإرساله يُرفض.\n\n**المتوقع:** HTTP 400"
               }
             },
             {
@@ -22615,11 +21923,6 @@
                     {
                       "key": "title",
                       "value": "x",
-                      "type": "text"
-                    },
-                    {
-                      "key": "durationSec",
-                      "value": "5",
                       "type": "text"
                     },
                     {
@@ -22672,11 +21975,6 @@
                       "key": "title",
                       "value": "x",
                       "type": "text"
-                    },
-                    {
-                      "key": "durationSec",
-                      "value": "5",
-                      "type": "text"
                     }
                   ]
                 },
@@ -22727,11 +22025,6 @@
                     {
                       "key": "title",
                       "value": "x",
-                      "type": "text"
-                    },
-                    {
-                      "key": "durationSec",
-                      "value": "5",
                       "type": "text"
                     }
                   ]
@@ -27222,86 +26515,6 @@
               }
             },
             {
-              "name": "16.1.8 DELETE /users/me/profile/photos/999999 → 404",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(404); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "DELETE",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandmaToken}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos/999999",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos",
-                    "999999"
-                  ]
-                },
-                "description": "**الدور:** Grandma #1\n\n**الهدف:** DELETE /users/me/profile/photos/999999 → 404\n\n**المتوقع:** HTTP 404"
-              }
-            },
-            {
-              "name": "16.1.9 DELETE photo of ANOTHER grandma → 404 (ملكية)",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
-                      "pm.test('Error payload: statusCode + message', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(404); pm.expect(j).to.have.property('message'); });"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "DELETE",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{grandma2Token}}",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/users/me/profile/photos/{{photoId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "users",
-                    "me",
-                    "profile",
-                    "photos",
-                    "{{photoId}}"
-                  ]
-                },
-                "description": "**الدور:** Grandma #2\n\n**الهدف:** DELETE photo of ANOTHER grandma → 404 (ملكية)\n\n**المتوقع:** HTTP 404"
-              }
-            },
-            {
               "name": "16.1.10 PATCH /users/999999/ban → 404",
               "event": [
                 {
@@ -28300,11 +27513,6 @@
                       "type": "text"
                     },
                     {
-                      "key": "durationSec",
-                      "value": "5",
-                      "type": "text"
-                    },
-                    {
                       "key": "grandmaId",
                       "value": "999999",
                       "type": "text"
@@ -28358,11 +27566,6 @@
                     {
                       "key": "title",
                       "value": "x",
-                      "type": "text"
-                    },
-                    {
-                      "key": "durationSec",
-                      "value": "5",
                       "type": "text"
                     },
                     {
@@ -31336,6 +30539,2060 @@
         }
       ],
       "description": "يستخدم IDs غير موجودة (999999) ومحاولات الوصول لموارد زبون/جدة آخر (تُرجع 404 وليس 403) وتعارضات الحالة (409) وبعض حالات الـ idempotency (200)."
+    },
+    {
+      "name": "17 - الميزات الجديدة: إدارة الجدات والمنتجات، طلبات المدير، الأكثر طلباً",
+      "description": "يغطي: إنشاء/تعديل جدة من المدير، إنشاء/تعديل/حذف منتجات جدة محددة، حقل isRechargeable على المنتج، قائمة طلبات المدير مع بيانات الزبون وفلترة، /boxes/popular و/grandmas/popular، قائمة الجدات بالـ id تصاعدياً، وعدّاد الصندوق (+ عند الطلب، - عند الإلغاء). يعتمد على متغيرات المجلدات السابقة (customerId, voiceMessageId, itemId) ويبني بياناته الخاصة.",
+      "item": [
+        {
+          "name": "17.0.1 Admin: login (تجديد التوكن)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', j.accessToken);",
+                  "pm.collectionVariables.set('adminRefreshToken', j.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "**الدور:** Public\n\n**الهدف:** توكن مدير جديد (صلاحية 15 دقيقة).\n\n**المتوقع:** HTTP 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.0.2 Customer: login (تجديد التوكن)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('customerToken', j.accessToken);",
+                  "pm.collectionVariables.set('customerRefreshToken', j.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "**الدور:** Public\n\n**الهدف:** توكن زبون جديد.\n\n**المتوقع:** HTTP 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.1 Admin: إنشاء جدة جديدة (POST /users/grandmas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.role).to.eql('GRANDMA');",
+                  "pm.expect(j.isActive).to.be.true;",
+                  "pm.expect(j.profile.caption).to.include('أم سليم');",
+                  "pm.expect(j).to.not.have.property('passwordHash');",
+                  "pm.collectionVariables.set('newGrandmaId', j.id);",
+                  "pm.collectionVariables.set('newGrandmaEmail', j.email);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**الدور:** Admin\n\n**الهدف:** المدير ينشئ حساب جدة (مع محفظة وملف تلقائياً).\n\n**المتوقع:** HTTP 201 — role=GRANDMA بدون passwordHash.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.grandma.{{runId}}@mouneh.local\",\n  \"password\": \"{{userPassword}}\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.2 Admin: إنشاء جدة بنفس الإيميل → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(409); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 409 — Email is already registered.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.grandma.{{runId}}@mouneh.local\",\n  \"password\": \"{{userPassword}}\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.3 Admin: إنشاء جدة بـ role=ADMIN (حقل زائد) → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 400 — role غير مسموح في هذا الطلب.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"x.{{runId}}@mouneh.local\",\n  \"password\": \"{{userPassword}}\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.4 Admin: إنشاء جدة بكلمة مرور قصيرة → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 400",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"y.{{runId}}@mouneh.local\",\n  \"password\": \"123\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.5 بدون توكن: POST /users/grandmas → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(401); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 401",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.grandma.{{runId}}@mouneh.local\",\n  \"password\": \"{{userPassword}}\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.6 Customer: POST /users/grandmas → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 403",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.grandma.{{runId}}@mouneh.local\",\n  \"password\": \"{{userPassword}}\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.7 الجدة الجديدة: login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.user.role).to.eql('GRANDMA');",
+                  "pm.collectionVariables.set('newGrandmaToken', j.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "**الهدف:** الجدة اللي أنشأها المدير بتقدر تسجّل دخول.\n\n**المتوقع:** HTTP 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{newGrandmaEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.8 الجدة الجديدة: GET /users/me بدون photos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.profile.caption).to.include('أم سليم');",
+                  "pm.expect(j.profile).to.not.have.property('photos');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{newGrandmaToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200 — لا يوجد حقل photos."
+          }
+        },
+        {
+          "name": "17.9 Grandma: POST /users/grandmas → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{newGrandmaToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 403",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.grandma.{{runId}}@mouneh.local\",\n  \"password\": \"{{userPassword}}\",\n  \"fullName\": \"الجدة أم سليم\",\n  \"phone\": \"+963933555666\",\n  \"caption\": \"أم سليم — كشك وكبيس\",\n  \"bio\": \"ينشئها المدير من لوحة التحكم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.10 Admin: تعديل ملف الجدة الجديدة (PATCH /users/grandmas/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('newGrandmaId')));",
+                  "pm.expect(j.profile.caption).to.include('حلويات');",
+                  "pm.expect(j.phone).to.eql('+963933777888');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/grandmas/{{newGrandmaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "grandmas",
+                "{{newGrandmaId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caption\": \"أم سليم — كشك وكبيس وحلويات\",\n  \"bio\": \"تعديل من المدير.\",\n  \"phone\": \"+963933777888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.11 Admin: إنشاء تصنيف للاختبار",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('cat17Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 201",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"تصنيف الميزات {{runId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.12 Admin: رفع صورة منتج",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.image).to.match(/^\\/uploads\\/images\\//);",
+                  "pm.collectionVariables.set('itemImage17', j.image);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "image"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 201",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample-assets/jar.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "17.13 Admin: إنشاء منتج لجدة محددة (POST /items/grandma/:gid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.grandMotherId).to.eql(Number(pm.collectionVariables.get('newGrandmaId')));",
+                  "pm.expect(j.grandMotherName).to.include('أم سليم');",
+                  "pm.expect(j.isRechargeable).to.be.true;",
+                  "pm.expect(parseFloat(j.price)).to.eql(9.5);",
+                  "pm.collectionVariables.set('newItemId', j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}"
+              ]
+            },
+            "description": "**الدور:** Admin\n\n**الهدف:** المدير ينشئ منتج باسم جدة معينة بدون ما يبعت grandMotherId بالـ body.\n\n**المتوقع:** HTTP 201 — grandMotherId = الجدة الجديدة، isRechargeable=true.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{cat17Id}},\n  \"name\": \"كشك أم سليم\",\n  \"description\": \"كشك بيتي من مطبخ أم سليم\",\n  \"price\": \"9.50\",\n  \"image\": \"{{itemImage17}}\",\n  \"size\": \"MEDIUM\",\n  \"season\": \"WINTER\",\n  \"stockQuantity\": 20,\n  \"story\": \"يُصنع بالطريقة التقليدية.\",\n  \"isRechargeable\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.14 Admin: منتج ثاني بدون isRechargeable → الافتراضي false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.isRechargeable).to.be.false;",
+                  "pm.collectionVariables.set('newItem2Id', j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 201 — isRechargeable=false.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{cat17Id}},\n  \"name\": \"مكدوس أم سليم\",\n  \"description\": \"كشك بيتي من مطبخ أم سليم\",\n  \"price\": \"14.00\",\n  \"image\": \"{{itemImage17}}\",\n  \"size\": \"MEDIUM\",\n  \"season\": \"WINTER\",\n  \"stockQuantity\": 20,\n  \"story\": \"يُصنع بالطريقة التقليدية.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.15 Admin: تعديل منتج الجدة (PATCH /items/grandma/:gid/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(parseFloat(j.price)).to.eql(11);",
+                  "pm.expect(j.stockQuantity).to.eql(15);",
+                  "pm.expect(j.isRechargeable).to.be.false;",
+                  "pm.expect(j.name).to.include('معدّل');",
+                  "pm.expect(j.grandMotherId).to.eql(Number(pm.collectionVariables.get('newGrandmaId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}/{{newItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}",
+                "{{newItemId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"11.00\",\n  \"stockQuantity\": 15,\n  \"isRechargeable\": false,\n  \"name\": \"كشك أم سليم (معدّل)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.16 Admin: تعديل منتج جدة أخرى عبر مسار هالجدة → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(404); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}",
+                "{{itemId}}"
+              ]
+            },
+            "description": "**الهدف:** المدير ما بيقدر يعدّل منتج جدة #1 عبر مسار الجدة الجديدة (حماية من الخطأ).\n\n**المتوقع:** HTTP 404",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"1.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.17 Admin: إنشاء منتج لجدة غير موجودة → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(404); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "999999"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 404 — Active grandma not found.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{cat17Id}},\n  \"name\": \"مكدوس أم سليم\",\n  \"description\": \"كشك بيتي من مطبخ أم سليم\",\n  \"price\": \"14.00\",\n  \"image\": \"{{itemImage17}}\",\n  \"size\": \"MEDIUM\",\n  \"season\": \"WINTER\",\n  \"stockQuantity\": 20,\n  \"story\": \"يُصنع بالطريقة التقليدية.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.18 Admin: إنشاء منتج لمستخدم ليس جدة (زبون) → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(404); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{customerId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 404",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{cat17Id}},\n  \"name\": \"مكدوس أم سليم\",\n  \"description\": \"كشك بيتي من مطبخ أم سليم\",\n  \"price\": \"14.00\",\n  \"image\": \"{{itemImage17}}\",\n  \"size\": \"MEDIUM\",\n  \"season\": \"WINTER\",\n  \"stockQuantity\": 20,\n  \"story\": \"يُصنع بالطريقة التقليدية.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.19 Grandma: POST /items/grandma/:gid → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{newGrandmaToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 403 (للمدير فقط)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{cat17Id}},\n  \"name\": \"مكدوس أم سليم\",\n  \"description\": \"كشك بيتي من مطبخ أم سليم\",\n  \"price\": \"14.00\",\n  \"image\": \"{{itemImage17}}\",\n  \"size\": \"MEDIUM\",\n  \"season\": \"WINTER\",\n  \"stockQuantity\": 20,\n  \"story\": \"يُصنع بالطريقة التقليدية.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.20 Grandma: PATCH /items/grandma/:gid/:id → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(403); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{newGrandmaToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}/{{newItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}",
+                "{{newItemId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 403",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"1.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.21 بدون توكن: DELETE /items/grandma/:gid/:id → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(401); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}/{{newItem2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}",
+                "{{newItem2Id}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 401"
+          }
+        },
+        {
+          "name": "17.22 Public: منتجات الجدة الجديدة (GET /items?grandMotherId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.total).to.eql(2);",
+                  "j.data.forEach(x => pm.expect(x.grandMotherId).to.eql(Number(pm.collectionVariables.get('newGrandmaId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?grandMotherId={{newGrandmaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "grandMotherId",
+                  "value": "{{newGrandmaId}}"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200 — منتجان."
+          }
+        },
+        {
+          "name": "17.23 Admin: حذف منتج الجدة (DELETE /items/grandma/:gid/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}/{{newItem2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}",
+                "{{newItem2Id}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 204"
+          }
+        },
+        {
+          "name": "17.24 Admin: حذف نفس المنتج مرة ثانية → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(404); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/grandma/{{newGrandmaId}}/{{newItem2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "grandma",
+                "{{newGrandmaId}}",
+                "{{newItem2Id}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 404"
+          }
+        },
+        {
+          "name": "17.25 Admin: رفع صورة صندوق",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('boxImage17', pm.response.json().imageUrl);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/boxes/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "image"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 201",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample-assets/box.png"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "17.26 Admin: إنشاء صندوق من منتج الجدة الجديدة",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.counter).to.eql(0);",
+                  "pm.collectionVariables.set('newBoxId', j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/boxes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 201 — counter=0.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"صندوق أم سليم\",\n  \"description\": \"صندوق من منتجات أم سليم\",\n  \"totalPrice\": \"11.00\",\n  \"season\": \"WINTER\",\n  \"imageUrl\": \"{{boxImage17}}\",\n  \"isAvailable\": true,\n  \"items\": [\n    {\n      \"itemId\": {{newItemId}},\n      \"quantity\": 1\n    }\n  ],\n  \"voiceMessageId\": {{voiceMessageId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.27 Customer: شحن رصيد 1000",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200/201', () => pm.expect([200,201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallet/deposit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallet",
+                "deposit"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200/201",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.28 Customer: طلب الصندوق ×1 (محفظة + استلام)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.items).to.have.length(1);",
+                  "pm.expect(j.status).to.eql('PENDING');",
+                  "pm.collectionVariables.set('cOrderId', j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 201",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderType\": \"NORMAL\",\n  \"paymentMethod\": \"WALLET\",\n  \"delivery\": {\n    \"pickup\": true,\n    \"shipToPhone\": \"+963944123456\"\n  },\n  \"items\": [\n    {\n      \"boxId\": {{newBoxId}},\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "17.29 Public: عدّاد الصندوق صار 1 بعد الطلب",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().counter).to.eql(1);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/boxes/{{newBoxId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{newBoxId}}"
+              ]
+            },
+            "description": "**الهدف:** كل طلب بيزيد counter.\n\n**المتوقع:** counter=1"
+          }
+        },
+        {
+          "name": "17.30 Public: الصناديق الأكثر طلباً (GET /boxes/popular)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const a = j.data;",
+                  "pm.expect(a.length).to.be.above(0);",
+                  "a.forEach(b => pm.expect(b.isAvailable).to.be.true);",
+                  "for (let i = 1; i < a.length; i++) pm.expect(a[i-1].counter).to.be.at.least(a[i].counter);",
+                  "const mine = a.find(b => b.id === Number(pm.collectionVariables.get('newBoxId')));",
+                  "pm.expect(mine, 'الصندوق الجديد ضمن القائمة').to.exist;",
+                  "pm.expect(mine.counter).to.eql(1);",
+                  "pm.expect(j).to.have.keys('data','total','page','limit');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/boxes/popular?page=1&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "**الدور:** Public (بدون توكن)\n\n**المتوقع:** HTTP 200 — مرتبة بـ counter تنازلياً ومعها الصندوق الجديد counter=1."
+          }
+        },
+        {
+          "name": "17.31 Public: GET /boxes/popular?limit=0 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/boxes/popular?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 400"
+          }
+        },
+        {
+          "name": "17.32 Public: الجدات الأكثر طلباً (GET /grandmas/popular)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const a = j.data;",
+                  "pm.expect(a.length).to.be.above(0);",
+                  "a.forEach(g => { pm.expect(g).to.have.all.keys('id','fullName','caption','avatarUrl','ordersCount'); pm.expect(g.ordersCount).to.be.at.least(1); });",
+                  "for (let i = 1; i < a.length; i++) pm.expect(a[i-1].ordersCount).to.be.at.least(a[i].ordersCount);",
+                  "const mine = a.find(g => g.id === Number(pm.collectionVariables.get('newGrandmaId')));",
+                  "pm.expect(mine, 'الجدة الجديدة ضمن القائمة').to.exist;",
+                  "pm.expect(mine.ordersCount).to.eql(1);",
+                  "pm.expect(j.total).to.be.at.least(a.length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/grandmas/popular?page=1&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "grandmas",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "**الدور:** Public\n\n**المتوقع:** HTTP 200 — مرتبة بعدد الطلبات تنازلياً، والجدة الجديدة ordersCount=1 (الطلب فيه صندوقها)."
+          }
+        },
+        {
+          "name": "17.33 Public: GET /grandmas/popular?limit=1000 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/grandmas/popular?limit=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "grandmas",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1000"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 400"
+          }
+        },
+        {
+          "name": "17.34 Public: قائمة الجدات مرتبة بالـ id من الأقدم",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const a = pm.response.json().data;",
+                  "pm.expect(a.length).to.be.above(1);",
+                  "for (let i = 1; i < a.length; i++) pm.expect(a[i-1].id).to.be.below(a[i].id);",
+                  "pm.expect(a.map(g => g.id)).to.include(Number(pm.collectionVariables.get('newGrandmaId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/grandmas?page=1&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "grandmas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200 — id تصاعدي."
+          }
+        },
+        {
+          "name": "17.35 Admin: قائمة الطلبات مع بيانات الزبون (GET /orders)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.data.length).to.be.above(0);",
+                  "j.data.forEach(o => { pm.expect(o.user).to.have.all.keys('id','fullName','email','phone'); pm.expect(o.user.id).to.eql(o.userId); pm.expect(o.user).to.not.have.property('passwordHash'); pm.expect(o).to.have.property('items'); });",
+                  "for (let i = 1; i < j.data.length; i++) pm.expect(new Date(j.data[i-1].createdAt).getTime()).to.be.at.least(new Date(j.data[i].createdAt).getTime());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "**الدور:** Admin\n\n**المتوقع:** HTTP 200 — كل طلب معه user{id,fullName,email,phone}، والأحدث أولاً."
+          }
+        },
+        {
+          "name": "17.36 Admin: فلترة الطلبات بزبون محدد (userId + status)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const ids = j.data.map(o => o.id);",
+                  "pm.expect(ids).to.include(Number(pm.collectionVariables.get('cOrderId')));",
+                  "j.data.forEach(o => { pm.expect(o.userId).to.eql(Number(pm.collectionVariables.get('customerId'))); pm.expect(o.status).to.eql('PENDING'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?userId={{customerId}}&status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{customerId}}"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200 — طلب 17.28 ضمن النتيجة."
+          }
+        },
+        {
+          "name": "17.37 Admin: بحث بالطلبات باسم الزبون",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.total).to.be.at.least(1);",
+                  "j.data.forEach(o => pm.expect(o.user.fullName).to.include('سارة'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?search=سارة",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "سارة"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200 — كل النتائج اسم زبونها فيه \"سارة\"."
+          }
+        },
+        {
+          "name": "17.38 Admin: GET /orders?userId=abc → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test('Error payload', () => { const j = pm.response.json(); pm.expect(j.statusCode).to.eql(400); pm.expect(j).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?userId=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "abc"
+                }
+              ]
+            },
+            "description": "**المتوقع:** HTTP 400"
+          }
+        },
+        {
+          "name": "17.39 Admin: تفاصيل الطلب مع بيانات الزبون",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('cOrderId')));",
+                  "pm.expect(j.user.id).to.eql(Number(pm.collectionVariables.get('customerId')));",
+                  "pm.expect(j.user).to.not.have.property('passwordHash');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{cOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{cOrderId}}"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200"
+          }
+        },
+        {
+          "name": "17.40 Customer: يشوف طلباته فقط (userId مُتجاهَل)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.data.length).to.be.above(0);",
+                  "const me = Number(pm.collectionVariables.get('customerId'));",
+                  "j.data.forEach(o => pm.expect(o.userId).to.eql(me));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders?userId=999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "999999"
+                }
+              ]
+            },
+            "description": "**الهدف:** الزبون ما بيقدر يشوف طلبات غيره حتى لو حط userId.\n\n**المتوقع:** HTTP 200 — كلها طلباته."
+          }
+        },
+        {
+          "name": "17.41 Customer: إلغاء الطلب",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql('CANCELLED');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{cOrderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{cOrderId}}",
+                "cancel"
+              ]
+            },
+            "description": "**المتوقع:** HTTP 200 — CANCELLED"
+          }
+        },
+        {
+          "name": "17.42 Public: عدّاد الصندوق رجع 0 بعد الإلغاء",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().counter).to.eql(0);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/boxes/{{newBoxId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{newBoxId}}"
+              ]
+            },
+            "description": "**المتوقع:** counter=0"
+          }
+        },
+        {
+          "name": "17.43 Public: الجدة الجديدة خرجت من الأكثر طلباً بعد الإلغاء",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().data.map(g => g.id);",
+                  "pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('newGrandmaId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/grandmas/popular?page=1&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "grandmas",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "**المتوقع:** الطلبات الملغاة ما بتنحسب."
+          }
+        }
+      ]
     }
   ]
 }

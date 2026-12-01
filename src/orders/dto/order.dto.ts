@@ -194,6 +194,13 @@ export class ListOrdersDto extends PaginationDto {
   @IsEnum(OrderStatus)
   @ApiPropertyOptional({ enum: OrderStatus, example: OrderStatus.PENDING })
   status?: OrderStatus;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @ApiPropertyOptional({ example: 5, description: 'ADMIN only: filter by customer id.' })
+  userId?: number;
 }
 
 const intermediateStatuses = [OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] as const;

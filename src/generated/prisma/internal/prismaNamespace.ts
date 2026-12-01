@@ -400,7 +400,6 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Profile: 'Profile',
-  GrandmaPhoto: 'GrandmaPhoto',
   Address: 'Address',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
@@ -434,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "profile" | "grandmaPhoto" | "address" | "wallet" | "walletTransaction" | "category" | "item" | "voiceMessage" | "box" | "boxItem" | "grandmaOfMonth" | "subscription" | "subscriptionItem" | "specialOrderRequest" | "order" | "orderItem" | "specialOrderItem" | "giftOption" | "payment" | "delivery"
+    modelProps: "user" | "session" | "profile" | "address" | "wallet" | "walletTransaction" | "category" | "item" | "voiceMessage" | "box" | "boxItem" | "grandmaOfMonth" | "subscription" | "subscriptionItem" | "specialOrderRequest" | "order" | "orderItem" | "specialOrderItem" | "giftOption" | "payment" | "delivery"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -657,80 +656,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProfileCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfileCountAggregateOutputType> | number
-        }
-      }
-    }
-    GrandmaPhoto: {
-      payload: Prisma.$GrandmaPhotoPayload<ExtArgs>
-      fields: Prisma.GrandmaPhotoFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.GrandmaPhotoFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.GrandmaPhotoFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>
-        }
-        findFirst: {
-          args: Prisma.GrandmaPhotoFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.GrandmaPhotoFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>
-        }
-        findMany: {
-          args: Prisma.GrandmaPhotoFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>[]
-        }
-        create: {
-          args: Prisma.GrandmaPhotoCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>
-        }
-        createMany: {
-          args: Prisma.GrandmaPhotoCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.GrandmaPhotoCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>[]
-        }
-        delete: {
-          args: Prisma.GrandmaPhotoDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>
-        }
-        update: {
-          args: Prisma.GrandmaPhotoUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>
-        }
-        deleteMany: {
-          args: Prisma.GrandmaPhotoDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.GrandmaPhotoUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.GrandmaPhotoUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>[]
-        }
-        upsert: {
-          args: Prisma.GrandmaPhotoUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GrandmaPhotoPayload>
-        }
-        aggregate: {
-          args: Prisma.GrandmaPhotoAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateGrandmaPhoto>
-        }
-        groupBy: {
-          args: Prisma.GrandmaPhotoGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GrandmaPhotoGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.GrandmaPhotoCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GrandmaPhotoCountAggregateOutputType> | number
         }
       }
     }
@@ -2145,16 +2070,6 @@ export const ProfileScalarFieldEnum = {
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
 
 
-export const GrandmaPhotoScalarFieldEnum = {
-  id: 'id',
-  profileId: 'profileId',
-  avatarUrl: 'avatarUrl',
-  createdAt: 'createdAt'
-} as const
-
-export type GrandmaPhotoScalarFieldEnum = (typeof GrandmaPhotoScalarFieldEnum)[keyof typeof GrandmaPhotoScalarFieldEnum]
-
-
 export const AddressScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2196,8 +2111,7 @@ export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFi
 
 export const CategoryScalarFieldEnum = {
   id: 'id',
-  type: 'type',
-  isRechargeable: 'isRechargeable'
+  type: 'type'
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
@@ -2215,7 +2129,8 @@ export const ItemScalarFieldEnum = {
   season: 'season',
   stockQuantity: 'stockQuantity',
   story: 'story',
-  recipe: 'recipe'
+  recipe: 'recipe',
+  isRechargeable: 'isRechargeable'
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
@@ -2225,7 +2140,6 @@ export const VoiceMessageScalarFieldEnum = {
   id: 'id',
   title: 'title',
   audioUrl: 'audioUrl',
-  durationSec: 'durationSec',
   qrToken: 'qrToken',
   scanCount: 'scanCount',
   createdAt: 'createdAt',
@@ -2868,7 +2782,6 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit
   profile?: Prisma.ProfileOmit
-  grandmaPhoto?: Prisma.GrandmaPhotoOmit
   address?: Prisma.AddressOmit
   wallet?: Prisma.WalletOmit
   walletTransaction?: Prisma.WalletTransactionOmit

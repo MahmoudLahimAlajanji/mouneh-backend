@@ -19,10 +19,4 @@ export class CreateVoiceMessageDto {
   @ApiProperty({ example: 'A message from Um Ahmad', maxLength: 120 })
   title!: string;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(2_147_483_647)
-  @ApiProperty({ example: 45, description: 'Audio duration in seconds.' })
-  durationSec!: number;
 }
