@@ -4,25 +4,29 @@ import {
   ExecutionContext,
   FileValidator,
   Injectable,
+  InternalServerErrorException,
   Logger,
   MaxFileSizeValidator,
   NestInterceptor,
   ParseFilePipe,
 } from '@nestjs/common';
-import { mkdirSync } from 'node:fs';
-import { readFile, rename, rm, stat } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import { extname, posix, resolve } from 'node:path';
-import { diskStorage } from 'multer';
+import { extname } from 'node:path';
+import { memoryStorage } from 'multer';
+import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 import { catchError, from, mergeMap, throwError } from 'rxjs';
 
-export type UploadFile = Express.Multer.File;
+export type UploadFile = Express.Multer.File & {
+  cloudinaryUrl?: string;
+  cloudinaryPublicId?: string;
+};
+
 type MediaDirectory = 'images' | 'voices';
 
-const uploadRoot = resolve(process.cwd(), 'uploads');
 const logger = new Logger('Uploads');
 const imageLimit = 2 * 1024 * 1024;
 const voiceLimit = 10 * 1024 * 1024;
+
 const mimeTypes: Record<string, readonly string[]> = {
   '.jpg': ['image/jpeg'],
   '.jpeg': ['image/jpeg'],
@@ -35,28 +39,13 @@ const mimeTypes: Record<string, readonly string[]> = {
   '.mp4': ['audio/mp4', 'audio/x-m4a', 'video/mp4'],
   '.m4a': ['audio/mp4', 'audio/x-m4a', 'audio/m4a'],
 };
+
 const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
 const voiceExtensions = ['.mp3', '.mpeg', '.wav', '.ogg', '.mp4', '.m4a'];
 
-function uploadOptions(directory: MediaDirectory, extensions: string[], fileSize: number) {
+function uploadOptions(extensions: string[], fileSize: number) {
   return {
-    storage: diskStorage({
-      destination: (_request, _file, callback) => {
-        const staging = resolve(uploadRoot, '.pending', directory);
-        try {
-          mkdirSync(staging, { recursive: true });
-          mkdirSync(resolve(uploadRoot, directory), { recursive: true });
-        } catch (error) {
-          callback(error as Error, staging);
-          return;
-        }
-        callback(null, staging);
-      },
-      filename: (_request, file, callback) => {
-        const extension = extname(file.originalname).toLowerCase();
-        callback(null, `${Date.now()}-${randomBytes(18).toString('hex')}${extension}`);
-      },
-    }),
+    storage: memoryStorage(),
     limits: { fileSize: fileSize + 1, files: 1, fields: 12, parts: 14, fieldSize: 8192 },
     fileFilter: (
       _request: Express.Request,
@@ -73,33 +62,42 @@ function uploadOptions(directory: MediaDirectory, extensions: string[], fileSize
   };
 }
 
-export const imageUploadOptions = uploadOptions('images', imageExtensions, imageLimit);
-export const voiceUploadOptions = uploadOptions('voices', voiceExtensions, voiceLimit);
+export const imageUploadOptions = uploadOptions(imageExtensions, imageLimit);
+export const voiceUploadOptions = uploadOptions(voiceExtensions, voiceLimit);
 
-export function uploadUrl(file: UploadFile, directory: MediaDirectory): string {
-  return `/uploads/${directory}/${file.filename}`;
+export function uploadUrl(file: UploadFile, _directory: MediaDirectory): string {
+  if (!file.cloudinaryUrl) {
+    throw new InternalServerErrorException('Uploaded file URL is missing');
+  }
+  return file.cloudinaryUrl;
 }
 
-export const localImagePattern = /^\/uploads\/images\/\d+-[a-f0-9]{36}\.(?:jpe?g|png|webp)$/;
+export const cloudinaryImagePattern = /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.+$/;
 
 export async function requireUploadedImage(url: string): Promise<void> {
-  if (!localImagePattern.test(url)) throw new BadRequestException('Invalid image upload URL');
-  const image = await stat(resolve(uploadRoot, 'images', posix.basename(url))).catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== 'ENOENT') throw error;
-    return undefined;
-  });
-  if (!image?.isFile()) throw new BadRequestException('Uploaded image could not be found');
+  if (!cloudinaryImagePattern.test(url)) {
+    throw new BadRequestException('Invalid image upload URL');
+  }
+  try {
+    const response = await fetch(url, { method: 'HEAD' });
+    if (!response.ok) {
+      throw new BadRequestException('Uploaded image could not be found');
+    }
+  } catch (error) {
+    if (error instanceof BadRequestException) throw error;
+    throw new BadRequestException('Uploaded image could not be found');
+  }
 }
 
 export async function removeUploadFile(file?: UploadFile): Promise<void> {
-  if (!file || !/^\d+-[a-f0-9]{36}\.[a-z0-9]+$/.test(file.filename)) return;
-  const directory = imageExtensions.includes(extname(file.filename)) ? 'images' : 'voices';
+  if (!file?.cloudinaryPublicId) return;
+  const resourceType = imageExtensions.includes(extname(file.originalname).toLowerCase())
+    ? 'image'
+    : 'video'; // Cloudinary stores audio files under 'video' resource_type
   try {
-    // Remove the staging copy first so a concurrent validation cannot publish it afterwards.
-    await rm(resolve(uploadRoot, '.pending', directory, file.filename), { force: true });
-    await rm(resolve(uploadRoot, directory, file.filename), { force: true });
+    await cloudinary.uploader.destroy(file.cloudinaryPublicId, { resource_type: resourceType });
   } catch {
-    logger.warn(`Could not remove failed upload ${file.filename}`);
+    logger.warn(`Could not remove failed upload ${file.cloudinaryPublicId} from Cloudinary`);
   }
 }
 
@@ -200,9 +198,10 @@ function isSupportedMedia(bytes: Buffer, extension: string): boolean {
 class MediaSignatureValidator extends FileValidator<Record<string, never>, UploadFile> {
   constructor() { super({}); }
 
-  async isValid(file?: UploadFile): Promise<boolean> {
-    if (!file) return false;
-    return isSupportedMedia(await readFile(file.path), extname(file.filename));
+  isValid(file?: UploadFile): boolean {
+    if (!file?.buffer) return false;
+    const extension = extname(file.originalname).toLowerCase();
+    return isSupportedMedia(file.buffer, extension);
   }
 
   buildErrorMessage(): string {
@@ -210,7 +209,31 @@ class MediaSignatureValidator extends FileValidator<Record<string, never>, Uploa
   }
 }
 
-class DiskMediaPipe extends ParseFilePipe {
+function uploadBufferToCloudinary(
+  buffer: Buffer,
+  directory: MediaDirectory,
+  publicId: string,
+): Promise<UploadApiResponse> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: `mouneh/${directory}`,
+        public_id: publicId,
+        resource_type: directory === 'images' ? 'image' : 'video',
+      },
+      (error, result) => {
+        if (error || !result) {
+          reject(error ?? new InternalServerErrorException('Cloudinary upload failed'));
+          return;
+        }
+        resolve(result);
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+class CloudMediaPipe extends ParseFilePipe {
   constructor(private readonly directory: MediaDirectory, maxSize: number) {
     super({ validators: [new MaxFileSizeValidator({ maxSize: maxSize + 1 }), new MediaSignatureValidator()] });
   }
@@ -218,9 +241,10 @@ class DiskMediaPipe extends ParseFilePipe {
   override async transform(file?: UploadFile): Promise<UploadFile> {
     try {
       const validated: UploadFile = await super.transform(file);
-      const publishedPath = resolve(uploadRoot, this.directory, validated.filename);
-      await rename(validated.path, publishedPath);
-      validated.path = publishedPath;
+      const uniqueName = `${Date.now()}-${randomBytes(18).toString('hex')}`;
+      const uploaded = await uploadBufferToCloudinary(validated.buffer, this.directory, uniqueName);
+      validated.cloudinaryUrl = uploaded.secure_url;
+      validated.cloudinaryPublicId = uploaded.public_id;
       return validated;
     } catch (error) {
       await removeUploadFile(file);
@@ -229,10 +253,10 @@ class DiskMediaPipe extends ParseFilePipe {
   }
 }
 
-export class ImageUploadPipe extends DiskMediaPipe {
+export class ImageUploadPipe extends CloudMediaPipe {
   constructor() { super('images', imageLimit); }
 }
 
-export class VoiceUploadPipe extends DiskMediaPipe {
+export class VoiceUploadPipe extends CloudMediaPipe {
   constructor() { super('voices', voiceLimit); }
 }
