@@ -14,7 +14,7 @@ export class ProfileResponseDto {
   @ApiProperty({ type: String, nullable: true, example: 'I learned to make pickles from my grandmother.' })
   bio!: string | null;
 
-  @ApiProperty({ type: String, nullable: true, example: '/uploads/images/1732700000000-0123456789abcdef0123456789abcdef0123.jpg' })
+  @ApiProperty({ type: String, nullable: true, example: 'https://res.cloudinary.com/demo/image/upload/v1/mouneh/images/avatar.jpg' })
   avatarUrl!: string | null;
 
   @ApiProperty({ type: String, format: 'date-time', example: '2026-11-27T12:00:00.000Z' })

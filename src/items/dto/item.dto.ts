@@ -2,9 +2,9 @@ import { Size, Season } from '../../generated/prisma/client';
 import { IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, Length, Matches, Max, Min, ValidateIf } from 'class-validator';
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/fields';
-import { localImagePattern } from '../../common/uploads';
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
+import { cloudinaryImagePattern } from '../../common/uploads';
 
 const itemSort = ['name', 'price', 'season', 'stockQuantity'] as const;
 
@@ -48,8 +48,8 @@ export class CreateItemDto {
   price!: string;
 
   @IsString()
-  @Matches(localImagePattern)
-  @ApiProperty({ example: '/uploads/images/1732700000000-0123456789abcdef0123456789abcdef0123.jpg', description: 'URL returned by POST /api/items/image.' })
+  @Matches(cloudinaryImagePattern)
+  @ApiProperty({ example: 'https://res.cloudinary.com/demo/image/upload/v1/mouneh/images/x.jpg', description: 'URL returned by POST /api/items/image.' })
   image!: string;
 
   @IsEnum(Size)

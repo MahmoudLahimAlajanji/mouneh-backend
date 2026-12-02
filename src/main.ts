@@ -7,10 +7,9 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { v2 as cloudinary } from 'cloudinary';
 import helmet from 'helmet';
-import { mkdir } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
-import { resolve } from 'node:path';
 import type { ServerOptions } from 'socket.io';
 import { AppModule } from './app.module';
 import { allowedOrigins } from './config';
@@ -44,10 +43,18 @@ class OriginCheckedSocketAdapter extends IoAdapter {
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  const config = app.get(ConfigService);
+  const configService = app.get(ConfigService);
   const origins = allowedOrigins(
-    config.getOrThrow<string>('CORS_ORIGINS'),
+    configService.getOrThrow<string>('CORS_ORIGINS'),
   );
+
+  // Cloudinary
+  cloudinary.config({
+    cloud_name: configService.getOrThrow<string>('CLOUDINARY_CLOUD_NAME'),
+    api_key: configService.getOrThrow<string>('CLOUDINARY_API_KEY'),
+    api_secret: configService.getOrThrow<string>('CLOUDINARY_API_SECRET'),
+    secure: true,
+  });
 
   app.set('trust proxy', 1);
   app.use(helmet());
@@ -94,60 +101,9 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  // Uploads Directory
-  const uploads = resolve(process.cwd(), 'uploads');
-
-  // Debugging: Check actual paths
-  console.log('Current Working Directory:', process.cwd());
-  console.log('Uploads Directory:', uploads);
-
-  await Promise.all(
-    ['images', 'voices'].map((folder) =>
-      mkdir(resolve(uploads, folder), { recursive: true }),
-    ),
-  );
-
-  // Static Files Configuration
-  const staticOptions = {
-    dotfiles: 'deny' as const,
-    index: false,
-    redirect: false,
-    setHeaders: (
-      response: {
-        setHeader(name: string, value: string): unknown;
-      },
-      path: string,
-    ) => {
-      response.setHeader(
-        'Cross-Origin-Resource-Policy',
-        'cross-origin',
-      );
-
-      if (/[\\/]voices[\\/]/.test(path)) {
-        if (/\.mp4$/i.test(path)) {
-          response.setHeader('Content-Type', 'audio/mp4');
-        }
-
-        if (/\.mpeg$/i.test(path)) {
-          response.setHeader('Content-Type', 'audio/mpeg');
-        }
-      }
-    },
-  };
-
-  app.useStaticAssets(uploads, {
-    ...staticOptions,
-    prefix: '/uploads/',
-  });
-
-  app.useStaticAssets(uploads, {
-    ...staticOptions,
-    prefix: '/api/uploads/',
-  });
-
   // Start Server
   await app.listen(
-    config.getOrThrow<number>('PORT'),
+    configService.getOrThrow<number>('PORT'),
     '0.0.0.0',
   );
 }

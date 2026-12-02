@@ -2,8 +2,8 @@ import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Length, Matches, Max, Min } from 'class-validator';
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { Trimmed } from '../../common/catalog/fields';
-import { localImagePattern } from '../../common/uploads';
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { cloudinaryImagePattern } from '../../common/uploads';
 
 const profileSort = ['month', 'year', 'story'] as const;
 
@@ -38,8 +38,8 @@ export class CreateGrandmaOfMonthDto {
 
   @IsOptional()
   @IsString()
-  @Matches(localImagePattern)
-  @ApiPropertyOptional({ type: String, nullable: true, example: '/uploads/images/1732700000000-0123456789abcdef0123456789abcdef0123.jpg' })
+  @Matches(cloudinaryImagePattern)
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'https://res.cloudinary.com/demo/image/upload/v1/mouneh/images/x.jpg' })
   avatarUrl?: string | null;
 
   @Trimmed()

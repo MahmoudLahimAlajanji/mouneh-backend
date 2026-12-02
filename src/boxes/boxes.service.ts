@@ -4,7 +4,7 @@ import { OrderStatus, Prisma, Role } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
 import { boxesKey, catalogCache, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
 import type { AuthIdentity } from '../common/decorators/current-user.decorator';
-import { requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
+import { removeCloudinaryUrl, requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
 import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
 import { PaginationDto } from '../common/dto/pagination.dto';
@@ -131,6 +131,9 @@ export class BoxesService {
     await this.assertOwnsBox(user, id);
     await this.assertOwnsContent(user, items?.map((i) => i.itemId) ?? [], dto.voiceMessageId);
     if (dto.imageUrl !== undefined) await requireUploadedImage(dto.imageUrl);
+        const old = dto.imageUrl !== undefined
+      ? await this.prisma.box.findUnique({ where: { id }, select: { imageUrl: true } })
+      : null;
     const box = await this.prisma.$transaction(async (tx) => {
       if (items) {
         const open = await tx.orderItem.count({
@@ -148,6 +151,7 @@ export class BoxesService {
       });
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
+        if (old && old.imageUrl !== dto.imageUrl) await removeCloudinaryUrl(old.imageUrl);
     return serializeBox(box);
   }
 

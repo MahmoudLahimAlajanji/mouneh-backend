@@ -22,6 +22,9 @@ export const environmentSchema = Joi.object({
   MAIL_ENDPOINT: productionMail(Joi.string().uri({ scheme: ['https'] })),
   MAIL_TOKEN: productionMail(Joi.string().min(16)),
   MAIL_FROM: productionMail(Joi.string().email({ tlds: false })),
+  CLOUDINARY_CLOUD_NAME: Joi.string().required(),
+  CLOUDINARY_API_KEY: Joi.string().required(),
+  CLOUDINARY_API_SECRET: Joi.string().required(),
 }).custom((env, helpers) => {
   if (env.MAIL_ENDPOINT && (!env.MAIL_TOKEN || !env.MAIL_FROM)) {
     return helpers.message({ 'any.custom': 'MAIL_TOKEN and MAIL_FROM are required when MAIL_ENDPOINT is configured' });

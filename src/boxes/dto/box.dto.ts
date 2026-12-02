@@ -6,8 +6,8 @@ import {
 } from 'class-validator';
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/fields';
-import { localImagePattern } from '../../common/uploads';
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
+import { cloudinaryImagePattern } from '../../common/uploads';
 
 const boxSort = ['name', 'totalPrice', 'season', 'counter'] as const;
 
@@ -55,8 +55,8 @@ export class CreateBoxDto {
   season!: Season;
 
   @IsString()
-  @Matches(localImagePattern)
-  @ApiProperty({ example: '/uploads/images/1732700000000-0123456789abcdef0123456789abcdef0123.jpg', description: 'URL returned by POST /api/boxes/image.' })
+  @Matches(cloudinaryImagePattern)
+  @ApiProperty({ example: 'https://res.cloudinary.com/demo/image/upload/v1/mouneh/images/x.jpg', description: 'URL returned by POST /api/boxes/image.' })
   imageUrl!: string;
 
   @ValidateIf((_object, value) => value !== undefined)

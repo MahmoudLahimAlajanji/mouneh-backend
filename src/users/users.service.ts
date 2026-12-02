@@ -1,13 +1,11 @@
 import * as bcrypt from 'bcrypt';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { unlink } from 'fs/promises';
-import { join } from 'path';
 import { Prisma, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import {type UploadFile, uploadUrl } from '../common/uploads';
+import {removeCloudinaryUrl, type UploadFile, uploadUrl } from '../common/uploads';
 import { CreateGrandmaDto } from './dto/create-grandma.dto';
 import { BCRYPT_ROUNDS } from '../auth/auth.constants';
 
@@ -224,11 +222,6 @@ async uploadGrandmaAvatar(id: number, file: UploadFile) {
 
   // ---------- مساعد ----------
 
-  private async removeFile(url?: string | null) {
-    if (!url || !url.startsWith('/uploads/')) return;
-    await unlink(join(process.cwd(), url)).catch(() => undefined);
-  }
-
     async createGrandma(dto: CreateGrandmaDto) {
     if (Buffer.byteLength(dto.password, 'utf8') > 72) {
       throw new BadRequestException('Password must be at most 72 UTF-8 bytes.');
@@ -254,4 +247,10 @@ async uploadGrandmaAvatar(id: number, file: UploadFile) {
       throw error;
     }
   }
+
+
+  private async removeFile(url?: string | null) {
+  await removeCloudinaryUrl(url);
+}
+
 }

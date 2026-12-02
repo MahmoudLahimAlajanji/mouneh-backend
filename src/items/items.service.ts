@@ -3,7 +3,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import { OrderStatus, Prisma, Role } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
 import { boxesKey, catalogKeys, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
-import { requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
+import { removeCloudinaryUrl, requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/item.dto';
 import { AuthIdentity } from '../common/decorators/current-user.decorator';
@@ -67,6 +67,9 @@ private async requireActiveGrandma(id: number) {
 
 async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
   if (dto.image !== undefined) await requireUploadedImage(dto.image);
+    const old = dto.image !== undefined
+    ? await this.prisma.item.findUnique({ where: { id }, select: { image: true } })
+    : null;
   if (dto.price !== undefined) {
     // السعر يحدّد أوزان توزيع الـ 90% بين الجدّات داخل الصندوق، فلا يُغيَّر أثناء وجود طلبات مفتوحة تحويه
     const open = await this.prisma.orderItem.count({
@@ -83,6 +86,7 @@ async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
     include: itemInclude,
   });
   await invalidateCatalog(this.cache, catalogKeys);
+    if (old && old.image !== dto.image) await removeCloudinaryUrl(old.image);
   return withNames(item);
 }
 

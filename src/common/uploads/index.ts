@@ -75,14 +75,14 @@ export function uploadUrl(file: UploadFile, _directory: MediaDirectory): string 
 export const cloudinaryImagePattern = /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/.+$/;
 
 export async function requireUploadedImage(url: string): Promise<void> {
-  if (!cloudinaryImagePattern.test(url)) {
+  const cloud = cloudinary.config().cloud_name;
+  const prefix = `https://res.cloudinary.com/${cloud}/image/upload/`;
+  if (!cloudinaryImagePattern.test(url) || !url.startsWith(prefix) || !url.includes('/mouneh/images/')) {
     throw new BadRequestException('Invalid image upload URL');
   }
   try {
-    const response = await fetch(url, { method: 'HEAD' });
-    if (!response.ok) {
-      throw new BadRequestException('Uploaded image could not be found');
-    }
+    const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new BadRequestException('Uploaded image could not be found');
   } catch (error) {
     if (error instanceof BadRequestException) throw error;
     throw new BadRequestException('Uploaded image could not be found');
@@ -259,4 +259,18 @@ export class ImageUploadPipe extends CloudMediaPipe {
 
 export class VoiceUploadPipe extends CloudMediaPipe {
   constructor() { super('voices', voiceLimit); }
+}
+
+export async function removeCloudinaryUrl(
+  url?: string | null,
+  resourceType: 'image' | 'video' = 'image',
+): Promise<void> {
+  if (!url) return;
+  const match = url.match(/\/(?:image|video)\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i);
+  if (!match) return;
+  try {
+    await cloudinary.uploader.destroy(match[1], { resource_type: resourceType });
+  } catch {
+    logger.warn(`Could not remove ${match[1]} from Cloudinary`);
+  }
 }
