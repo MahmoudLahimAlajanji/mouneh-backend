@@ -4,6 +4,7 @@ import { AuthIdentity } from '../common/decorators/current-user.decorator';
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { PrismaService } from '../prisma/prisma.service';
+import { PLATFORM_FEE_RATE } from '../orders/orders.accounting';
 import {
   CreateSpecialOrderDto,
   QuoteLineDto,
@@ -38,7 +39,7 @@ export class SpecialOrdersService {
         const total = unitPrice.times(line.quantity);
         return {
           itemId: line.itemId, boxId: line.boxId, itemName: found.name, unitPrice, quantity: line.quantity, total,
-          platformFee: total.times('0.10').toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
+          platformFee: total.times(PLATFORM_FEE_RATE).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
         };
       });
       const price = lines.reduce((sum, l) => sum.plus(l.total), new Prisma.Decimal(0));
@@ -75,15 +76,18 @@ export class SpecialOrdersService {
     return { data, total, page: query.page, limit: query.limit };
   }
 
-  setStatus(id: number, { status, lines }: SpecialOrderDecisionDto) {
-    if (lines && status !== SpecialOrderStatus.QUOTED) {
-      throw new BadRequestException('Prices can only be set when quoting.');
-    }
-    const from = status === SpecialOrderStatus.QUOTED
-      ? [SpecialOrderStatus.REQUESTED]
-      : [SpecialOrderStatus.REQUESTED, SpecialOrderStatus.QUOTED];
-    return this.transition(id, undefined, status, from, lines);
+ setStatus(id: number, { status, lines }: SpecialOrderDecisionDto) {
+  if (lines && status !== SpecialOrderStatus.QUOTED) {
+    throw new BadRequestException('Prices can only be set when quoting.');
   }
+  if (status === SpecialOrderStatus.QUOTED && !lines?.length) {
+    throw new BadRequestException('A quote must set a price for every line.');
+  }
+  const from = status === SpecialOrderStatus.QUOTED
+    ? [SpecialOrderStatus.REQUESTED]
+    : [SpecialOrderStatus.REQUESTED, SpecialOrderStatus.QUOTED];
+  return this.transition(id, undefined, status, from, lines);
+}
 
   reply(userId: number, id: number, { status }: SpecialOrderReplyDto) {
     const from = status === SpecialOrderStatus.ACCEPTED
@@ -96,14 +100,15 @@ export class SpecialOrdersService {
   private async applyQuote(tx: Prisma.TransactionClient, requestId: number, quote: QuoteLineDto[]) {
     const lines = await tx.specialOrderItem.findMany({ where: { specialOrderId: requestId } });
     const prices = new Map(quote.map((line) => [line.id, new Prisma.Decimal(line.unitPrice)]));
-    if (prices.size !== quote.length || quote.some((line) => !lines.some((row) => row.id === line.id))) {
-      throw new BadRequestException('Quote lines must belong to this request and appear once.');
-    }
+        if (prices.size !== quote.length || quote.length !== lines.length
+      || quote.some((line) => !lines.some((row) => row.id === line.id))) {
+      throw new BadRequestException('Quote must price every line of this request exactly once.');
+     }
     let price = new Prisma.Decimal(0);
     for (const line of lines) {
       const unitPrice = prices.get(line.id) ?? line.unitPrice;
       const total = unitPrice.times(line.quantity);
-      const platformFee = total.times('0.10').toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+      const platformFee = total.times(PLATFORM_FEE_RATE).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
       await tx.specialOrderItem.update({ where: { id: line.id }, data: { unitPrice, total, platformFee } });
       price = price.plus(total);
     }

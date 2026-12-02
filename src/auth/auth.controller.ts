@@ -15,7 +15,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  @Throttle({ default: { limit: 15, ttl: 60 * 60 * 1000 } })
   @Post('register')
   @ApiOperation({ summary: 'Register a new customer or grandma account', description: 'Public - no token required.' })
   @ApiResponse({ status: 201, description: 'Account created.', type: AuthUserDto })

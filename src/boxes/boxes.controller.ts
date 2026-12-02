@@ -6,9 +6,9 @@ import { Role } from '../generated/prisma/client';
 import { Public } from '../common/decorators/public.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
-import { ImageUploadPipe, imageUploadOptions, type UploadFile } from '../common/uploads';
+import { ImageUploadPipe, UploadCleanupInterceptor, imageUploadOptions, uploadUrl, type UploadFile } from '../common/uploads';
 import { BoxesService } from './boxes.service';
-import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
+import { BoxQueryDto, CreateBoxDto, CreateBoxFormDto, UpdateBoxDto, UpdateBoxFormDto } from './dto/box.dto';
 import { AuthIdentity, CurrentUser } from '../common/decorators/current-user.decorator';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PaginationDto } from '../common/dto/pagination.dto';
@@ -61,27 +61,33 @@ get(@Param('id', ParseIdPipe) id: number) { return this.boxes.get(id); }
 @ApiResponse({ status: 403, description: 'Role not allowed.' })
 image(@UploadedFile(new ImageUploadPipe()) file: UploadFile) { return this.boxes.image(file); }
 
+
 @Post()
 @Roles(Role.ADMIN, Role.GRANDMA)
 @ApiBearerAuth()
-@ApiOperation({ summary: 'Create a box', description: 'Allowed roles: ADMIN, GRANDMA.' })
-@ApiResponse({ status: 201, description: 'Box created.' })
-@ApiResponse({ status: 400, description: 'Validation failed.' })
-@ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-@ApiResponse({ status: 403, description: 'Role not allowed.' })
-create(@CurrentUser() user: AuthIdentity, @Body() dto: CreateBoxDto) { return this.boxes.create(user, dto); }
+@ApiConsumes('multipart/form-data')
+@UseInterceptors(FileInterceptor('file', imageUploadOptions), UploadCleanupInterceptor)
+create(
+  @CurrentUser() user: AuthIdentity,
+  @Body() dto: CreateBoxFormDto,
+  @UploadedFile(new ImageUploadPipe()) file: UploadFile,
+) {
+  return this.boxes.create(user, { ...dto, imageUrl: uploadUrl(file, 'images') });
+}
 
 @Patch(':id')
 @Roles(Role.ADMIN, Role.GRANDMA)
 @ApiBearerAuth()
-@ApiOperation({ summary: 'Update a box', description: 'Allowed roles: ADMIN, GRANDMA.' })
-@ApiResponse({ status: 200, description: 'Box updated.' })
-@ApiResponse({ status: 400, description: 'Validation failed.' })
-@ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-@ApiResponse({ status: 403, description: 'Role not allowed.' })
-@ApiResponse({ status: 404, description: 'Resource not found.' })
-update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, @Body() dto: UpdateBoxDto) {
-  return this.boxes.update(user, id, dto);
+@ApiConsumes('multipart/form-data')
+@UseInterceptors(FileInterceptor('file', imageUploadOptions), UploadCleanupInterceptor)
+async update(
+  @CurrentUser() user: AuthIdentity,
+  @Param('id', ParseIdPipe) id: number,
+  @Body() dto: UpdateBoxFormDto,
+  @UploadedFile() file?: UploadFile,
+) {
+  const imageUrl = file ? uploadUrl(await new ImageUploadPipe().transform(file), 'images') : undefined;
+  return this.boxes.update(user, id, { ...dto, ...(imageUrl ? { imageUrl } : {}) });
 }
 
 @Delete(':id')

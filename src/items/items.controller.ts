@@ -7,8 +7,8 @@ import { CurrentUser, type AuthIdentity } from '../common/decorators/current-use
 import { Public } from '../common/decorators/public.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
-import { ImageUploadPipe, imageUploadOptions, type UploadFile } from '../common/uploads';
-import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/item.dto';
+import { ImageUploadPipe, UploadCleanupInterceptor, imageUploadOptions, uploadUrl, type UploadFile } from '../common/uploads';
+import { CreateItemDto, CreateItemFormDto, ItemQueryDto, UpdateItemDto, UpdateItemFormDto } from './dto/item.dto';
 import { ItemsService } from './items.service';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
@@ -53,28 +53,31 @@ export class ItemsController {
   image(@UploadedFile(new ImageUploadPipe()) file: UploadFile) { return this.items.image(file); }
 
   @Post()
-@Roles(Role.GRANDMA, Role.ADMIN)
+  @Roles(Role.GRANDMA, Role.ADMIN)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create an item', description: 'Allowed roles: GRANDMA.' })
-  @ApiResponse({ status: 201, description: 'Item created.' })
-  @ApiResponse({ status: 400, description: 'Validation failed.' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-  @ApiResponse({ status: 403, description: 'Role not allowed.' })
-create(@CurrentUser() user: AuthIdentity, @Body() dto: CreateItemDto) {
-  return this.items.create(user, dto);
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file', imageUploadOptions), UploadCleanupInterceptor)
+  create(
+    @CurrentUser() user: AuthIdentity,
+    @Body() dto: CreateItemFormDto,
+    @UploadedFile(new ImageUploadPipe()) file: UploadFile,
+  ) {
+    return this.items.create(user, { ...dto, image: uploadUrl(file, 'images') });
   }
 
   @Patch(':id')
-@Roles(Role.GRANDMA, Role.ADMIN)
+  @Roles(Role.GRANDMA, Role.ADMIN)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update an item', description: 'Allowed roles: GRANDMA.' })
-  @ApiResponse({ status: 200, description: 'Item updated.' })
-  @ApiResponse({ status: 400, description: 'Validation failed.' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid access token.' })
-  @ApiResponse({ status: 403, description: 'Role not allowed.' })
-  @ApiResponse({ status: 404, description: 'Resource not found.' })
-update(@CurrentUser() user: AuthIdentity, @Param('id', ParseIdPipe) id: number, @Body() dto: UpdateItemDto) {
-  return this.items.update(user, id, dto);
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file', imageUploadOptions), UploadCleanupInterceptor)
+  async update(
+    @CurrentUser() user: AuthIdentity,
+    @Param('id', ParseIdPipe) id: number,
+    @Body() dto: UpdateItemFormDto,
+    @UploadedFile() file?: UploadFile,
+  ) {
+    const image = file ? uploadUrl(await new ImageUploadPipe().transform(file), 'images') : undefined;
+    return this.items.update(user, id, { ...dto, ...(image ? { image } : {}) });
   }
 
  @Delete(':id')

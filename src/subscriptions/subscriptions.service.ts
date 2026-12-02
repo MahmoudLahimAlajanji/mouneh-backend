@@ -24,11 +24,12 @@ export class SubscriptionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: number, input: CreateSubscriptionDto) {
-    const now = new Date();
-    const startDate = input.startDate ? new Date(input.startDate) : now;
-    if (!Number.isFinite(startDate.getTime()) || startDate < now) {
-      throw new BadRequestException('The subscription start must be now or in the future');
-    }
+   const now = new Date();
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const startDate = input.startDate ? new Date(input.startDate) : today;
+    if (!Number.isFinite(startDate.getTime()) || startDate < today) {
+       throw new BadRequestException('The subscription start must be now or in the future');
+     }
 
     const keys = new Set<string>();
     for (const line of input.items) {

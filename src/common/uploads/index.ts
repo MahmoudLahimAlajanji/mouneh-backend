@@ -57,7 +57,7 @@ function uploadOptions(directory: MediaDirectory, extensions: string[], fileSize
         callback(null, `${Date.now()}-${randomBytes(18).toString('hex')}${extension}`);
       },
     }),
-    limits: { fileSize: fileSize + 1, files: 1, fields: 8, parts: 10, fieldSize: 8192 },
+    limits: { fileSize: fileSize + 1, files: 1, fields: 12, parts: 14, fieldSize: 8192 },
     fileFilter: (
       _request: Express.Request,
       file: UploadFile,

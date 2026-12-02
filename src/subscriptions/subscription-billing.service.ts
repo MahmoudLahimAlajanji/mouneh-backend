@@ -36,7 +36,6 @@ export class SubscriptionBillingService implements OnModuleInit, OnModuleDestroy
         where: {
           status: SubscriptionStatus.ACTIVE,
           nextBillingDate: { lte: new Date() },
-          addressId: { not: null },
           user: { isActive: true },
         },
         select: { id: true, userId: true, addressId: true, planType: true, nextBillingDate: true },
@@ -55,7 +54,9 @@ export class SubscriptionBillingService implements OnModuleInit, OnModuleDestroy
             orderType: OrderType.SUBSCRIPTION,
             paymentMethod: PaymentMethod.WALLET,
             subscriptionId: sub.id,
-            addressId: sub.addressId!,
+             ...(sub.addressId != null
+              ? { addressId: sub.addressId }
+              : { delivery: { pickup: true } }),
           });
         } catch {
           // إعادة المحاولة غداً (لا كل ساعة) حتى لا يبقى الاشتراك الفاشل في مقدمة الطابور

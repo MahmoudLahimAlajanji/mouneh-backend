@@ -231,11 +231,9 @@ export class OrdersService {
       if (current.status !== nextStatus[dto.status] || !current.delivery || !current.payment) {
         throw new ConflictException('The order cannot move to that status.');
       }
-      if (dto.status === OrderStatus.SHIPPED && current.payment.method === PaymentMethod.CARD
-        && current.payment.status !== PaymentStatus.PAID) {
-        throw new ConflictException('A card payment must be verified before shipping.');
+      if (current.payment.method === PaymentMethod.CARD && current.payment.status !== PaymentStatus.PAID) {
+      throw new ConflictException('A card payment must be verified before the order can progress.');
       }
-
       await this.claimStatus(tx, id, current.status, dto.status);
       if (dto.status === OrderStatus.PREPARING) {
         await tx.delivery.update({ where: { orderId: id }, data: { status: DeliveryStatus.PACKED } });

@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 
 export const MAX_DATABASE_INT = 2_147_483_647;
-  const platformFeeRate='0.10';
+export const PLATFORM_FEE_RATE = '0.20'; 
 
 type CatalogComponent = {
   itemId: number;
@@ -30,7 +30,7 @@ export function priceLine(
   catalogComponents: CatalogComponent[],
 ): PricedLine {
   const total = line.unitPrice.times(line.quantity);
-  const platformFee = total.times(platformFeeRate).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const platformFee = total.times(PLATFORM_FEE_RATE).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
   const makerAmount = total.minus(platformFee);
   const totalWeight = sumMoney(catalogComponents.map((component) => component.weight));
   const totalQuantity = catalogComponents.reduce((sum, component) => sum + component.quantity, 0);
