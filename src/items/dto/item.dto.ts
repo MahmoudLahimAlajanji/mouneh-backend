@@ -5,7 +5,7 @@ import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/field
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { cloudinaryImagePattern } from '../../common/uploads';
-
+//Change Me tommorow :-)
 const itemSort = ['name', 'price', 'season', 'stockQuantity'] as const;
 
 export class ItemQueryDto extends CatalogQueryDto {
