@@ -264,7 +264,6 @@ export type BoxWhereInput = {
   boxItems?: Prisma.BoxItemListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
   specialOrderItems?: Prisma.SpecialOrderItemListRelationFilter
-  subscriptionItems?: Prisma.SubscriptionItemListRelationFilter
   grandmaOfMonths?: Prisma.GrandmaOfMonthListRelationFilter
 }
 
@@ -282,7 +281,6 @@ export type BoxOrderByWithRelationInput = {
   boxItems?: Prisma.BoxItemOrderByRelationAggregateInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   specialOrderItems?: Prisma.SpecialOrderItemOrderByRelationAggregateInput
-  subscriptionItems?: Prisma.SubscriptionItemOrderByRelationAggregateInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthOrderByRelationAggregateInput
 }
 
@@ -303,7 +301,6 @@ export type BoxWhereUniqueInput = Prisma.AtLeast<{
   boxItems?: Prisma.BoxItemListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
   specialOrderItems?: Prisma.SpecialOrderItemListRelationFilter
-  subscriptionItems?: Prisma.SubscriptionItemListRelationFilter
   grandmaOfMonths?: Prisma.GrandmaOfMonthListRelationFilter
 }, "id">
 
@@ -351,7 +348,6 @@ export type BoxCreateInput = {
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthCreateNestedManyWithoutBestBoxInput
 }
 
@@ -368,7 +364,6 @@ export type BoxUncheckedCreateInput = {
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedCreateNestedManyWithoutBestBoxInput
 }
 
@@ -384,7 +379,6 @@ export type BoxUpdateInput = {
   boxItems?: Prisma.BoxItemUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -401,7 +395,6 @@ export type BoxUncheckedUpdateInput = {
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -581,22 +574,6 @@ export type BoxUpdateOneWithoutGrandmaOfMonthsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BoxUpdateToOneWithWhereWithoutGrandmaOfMonthsInput, Prisma.BoxUpdateWithoutGrandmaOfMonthsInput>, Prisma.BoxUncheckedUpdateWithoutGrandmaOfMonthsInput>
 }
 
-export type BoxCreateNestedOneWithoutSubscriptionItemsInput = {
-  create?: Prisma.XOR<Prisma.BoxCreateWithoutSubscriptionItemsInput, Prisma.BoxUncheckedCreateWithoutSubscriptionItemsInput>
-  connectOrCreate?: Prisma.BoxCreateOrConnectWithoutSubscriptionItemsInput
-  connect?: Prisma.BoxWhereUniqueInput
-}
-
-export type BoxUpdateOneWithoutSubscriptionItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.BoxCreateWithoutSubscriptionItemsInput, Prisma.BoxUncheckedCreateWithoutSubscriptionItemsInput>
-  connectOrCreate?: Prisma.BoxCreateOrConnectWithoutSubscriptionItemsInput
-  upsert?: Prisma.BoxUpsertWithoutSubscriptionItemsInput
-  disconnect?: Prisma.BoxWhereInput | boolean
-  delete?: Prisma.BoxWhereInput | boolean
-  connect?: Prisma.BoxWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.BoxUpdateToOneWithWhereWithoutSubscriptionItemsInput, Prisma.BoxUpdateWithoutSubscriptionItemsInput>, Prisma.BoxUncheckedUpdateWithoutSubscriptionItemsInput>
-}
-
 export type BoxCreateNestedOneWithoutOrderItemsInput = {
   create?: Prisma.XOR<Prisma.BoxCreateWithoutOrderItemsInput, Prisma.BoxUncheckedCreateWithoutOrderItemsInput>
   connectOrCreate?: Prisma.BoxCreateOrConnectWithoutOrderItemsInput
@@ -640,7 +617,6 @@ export type BoxCreateWithoutVoiceMessageInput = {
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthCreateNestedManyWithoutBestBoxInput
 }
 
@@ -656,7 +632,6 @@ export type BoxUncheckedCreateWithoutVoiceMessageInput = {
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedCreateNestedManyWithoutBestBoxInput
 }
 
@@ -712,7 +687,6 @@ export type BoxCreateWithoutBoxItemsInput = {
   voiceMessage: Prisma.VoiceMessageCreateNestedOneWithoutBoxesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthCreateNestedManyWithoutBestBoxInput
 }
 
@@ -728,7 +702,6 @@ export type BoxUncheckedCreateWithoutBoxItemsInput = {
   voiceMessageId: number
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedCreateNestedManyWithoutBestBoxInput
 }
 
@@ -759,7 +732,6 @@ export type BoxUpdateWithoutBoxItemsInput = {
   voiceMessage?: Prisma.VoiceMessageUpdateOneRequiredWithoutBoxesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -775,7 +747,6 @@ export type BoxUncheckedUpdateWithoutBoxItemsInput = {
   voiceMessageId?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -791,7 +762,6 @@ export type BoxCreateWithoutGrandmaOfMonthsInput = {
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutBoxInput
 }
 
 export type BoxUncheckedCreateWithoutGrandmaOfMonthsInput = {
@@ -807,7 +777,6 @@ export type BoxUncheckedCreateWithoutGrandmaOfMonthsInput = {
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutBoxInput
 }
 
 export type BoxCreateOrConnectWithoutGrandmaOfMonthsInput = {
@@ -838,7 +807,6 @@ export type BoxUpdateWithoutGrandmaOfMonthsInput = {
   boxItems?: Prisma.BoxItemUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutBoxNestedInput
 }
 
 export type BoxUncheckedUpdateWithoutGrandmaOfMonthsInput = {
@@ -854,85 +822,6 @@ export type BoxUncheckedUpdateWithoutGrandmaOfMonthsInput = {
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutBoxNestedInput
-}
-
-export type BoxCreateWithoutSubscriptionItemsInput = {
-  totalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
-  name: string
-  season: $Enums.Season
-  description: string
-  imageUrl: string
-  isAvailable?: boolean
-  counter?: number
-  voiceMessage: Prisma.VoiceMessageCreateNestedOneWithoutBoxesInput
-  boxItems?: Prisma.BoxItemCreateNestedManyWithoutBoxInput
-  orderItems?: Prisma.OrderItemCreateNestedManyWithoutBoxInput
-  specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutBoxInput
-  grandmaOfMonths?: Prisma.GrandmaOfMonthCreateNestedManyWithoutBestBoxInput
-}
-
-export type BoxUncheckedCreateWithoutSubscriptionItemsInput = {
-  id?: number
-  totalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
-  name: string
-  season: $Enums.Season
-  description: string
-  imageUrl: string
-  isAvailable?: boolean
-  counter?: number
-  voiceMessageId: number
-  boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutBoxInput
-  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutBoxInput
-  specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutBoxInput
-  grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedCreateNestedManyWithoutBestBoxInput
-}
-
-export type BoxCreateOrConnectWithoutSubscriptionItemsInput = {
-  where: Prisma.BoxWhereUniqueInput
-  create: Prisma.XOR<Prisma.BoxCreateWithoutSubscriptionItemsInput, Prisma.BoxUncheckedCreateWithoutSubscriptionItemsInput>
-}
-
-export type BoxUpsertWithoutSubscriptionItemsInput = {
-  update: Prisma.XOR<Prisma.BoxUpdateWithoutSubscriptionItemsInput, Prisma.BoxUncheckedUpdateWithoutSubscriptionItemsInput>
-  create: Prisma.XOR<Prisma.BoxCreateWithoutSubscriptionItemsInput, Prisma.BoxUncheckedCreateWithoutSubscriptionItemsInput>
-  where?: Prisma.BoxWhereInput
-}
-
-export type BoxUpdateToOneWithWhereWithoutSubscriptionItemsInput = {
-  where?: Prisma.BoxWhereInput
-  data: Prisma.XOR<Prisma.BoxUpdateWithoutSubscriptionItemsInput, Prisma.BoxUncheckedUpdateWithoutSubscriptionItemsInput>
-}
-
-export type BoxUpdateWithoutSubscriptionItemsInput = {
-  totalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  counter?: Prisma.IntFieldUpdateOperationsInput | number
-  voiceMessage?: Prisma.VoiceMessageUpdateOneRequiredWithoutBoxesNestedInput
-  boxItems?: Prisma.BoxItemUpdateManyWithoutBoxNestedInput
-  orderItems?: Prisma.OrderItemUpdateManyWithoutBoxNestedInput
-  specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutBoxNestedInput
-  grandmaOfMonths?: Prisma.GrandmaOfMonthUpdateManyWithoutBestBoxNestedInput
-}
-
-export type BoxUncheckedUpdateWithoutSubscriptionItemsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  totalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  counter?: Prisma.IntFieldUpdateOperationsInput | number
-  voiceMessageId?: Prisma.IntFieldUpdateOperationsInput | number
-  boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutBoxNestedInput
-  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedUpdateManyWithoutBestBoxNestedInput
 }
 
 export type BoxCreateWithoutOrderItemsInput = {
@@ -946,7 +835,6 @@ export type BoxCreateWithoutOrderItemsInput = {
   voiceMessage: Prisma.VoiceMessageCreateNestedOneWithoutBoxesInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthCreateNestedManyWithoutBestBoxInput
 }
 
@@ -962,7 +850,6 @@ export type BoxUncheckedCreateWithoutOrderItemsInput = {
   voiceMessageId: number
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutBoxInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedCreateNestedManyWithoutBestBoxInput
 }
 
@@ -993,7 +880,6 @@ export type BoxUpdateWithoutOrderItemsInput = {
   voiceMessage?: Prisma.VoiceMessageUpdateOneRequiredWithoutBoxesNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -1009,7 +895,6 @@ export type BoxUncheckedUpdateWithoutOrderItemsInput = {
   voiceMessageId?: Prisma.IntFieldUpdateOperationsInput | number
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -1024,7 +909,6 @@ export type BoxCreateWithoutSpecialOrderItemsInput = {
   voiceMessage: Prisma.VoiceMessageCreateNestedOneWithoutBoxesInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthCreateNestedManyWithoutBestBoxInput
 }
 
@@ -1040,7 +924,6 @@ export type BoxUncheckedCreateWithoutSpecialOrderItemsInput = {
   voiceMessageId: number
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutBoxInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutBoxInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutBoxInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedCreateNestedManyWithoutBestBoxInput
 }
 
@@ -1071,7 +954,6 @@ export type BoxUpdateWithoutSpecialOrderItemsInput = {
   voiceMessage?: Prisma.VoiceMessageUpdateOneRequiredWithoutBoxesNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -1087,7 +969,6 @@ export type BoxUncheckedUpdateWithoutSpecialOrderItemsInput = {
   voiceMessageId?: Prisma.IntFieldUpdateOperationsInput | number
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -1113,7 +994,6 @@ export type BoxUpdateWithoutVoiceMessageInput = {
   boxItems?: Prisma.BoxItemUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -1129,7 +1009,6 @@ export type BoxUncheckedUpdateWithoutVoiceMessageInput = {
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutBoxNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutBoxNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutBoxNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutBoxNestedInput
   grandmaOfMonths?: Prisma.GrandmaOfMonthUncheckedUpdateManyWithoutBestBoxNestedInput
 }
 
@@ -1153,7 +1032,6 @@ export type BoxCountOutputType = {
   boxItems: number
   orderItems: number
   specialOrderItems: number
-  subscriptionItems: number
   grandmaOfMonths: number
 }
 
@@ -1161,7 +1039,6 @@ export type BoxCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.In
   boxItems?: boolean | BoxCountOutputTypeCountBoxItemsArgs
   orderItems?: boolean | BoxCountOutputTypeCountOrderItemsArgs
   specialOrderItems?: boolean | BoxCountOutputTypeCountSpecialOrderItemsArgs
-  subscriptionItems?: boolean | BoxCountOutputTypeCountSubscriptionItemsArgs
   grandmaOfMonths?: boolean | BoxCountOutputTypeCountGrandmaOfMonthsArgs
 }
 
@@ -1199,13 +1076,6 @@ export type BoxCountOutputTypeCountSpecialOrderItemsArgs<ExtArgs extends runtime
 /**
  * BoxCountOutputType without action
  */
-export type BoxCountOutputTypeCountSubscriptionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SubscriptionItemWhereInput
-}
-
-/**
- * BoxCountOutputType without action
- */
 export type BoxCountOutputTypeCountGrandmaOfMonthsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.GrandmaOfMonthWhereInput
 }
@@ -1225,7 +1095,6 @@ export type BoxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   boxItems?: boolean | Prisma.Box$boxItemsArgs<ExtArgs>
   orderItems?: boolean | Prisma.Box$orderItemsArgs<ExtArgs>
   specialOrderItems?: boolean | Prisma.Box$specialOrderItemsArgs<ExtArgs>
-  subscriptionItems?: boolean | Prisma.Box$subscriptionItemsArgs<ExtArgs>
   grandmaOfMonths?: boolean | Prisma.Box$grandmaOfMonthsArgs<ExtArgs>
   _count?: boolean | Prisma.BoxCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["box"]>
@@ -1274,7 +1143,6 @@ export type BoxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   boxItems?: boolean | Prisma.Box$boxItemsArgs<ExtArgs>
   orderItems?: boolean | Prisma.Box$orderItemsArgs<ExtArgs>
   specialOrderItems?: boolean | Prisma.Box$specialOrderItemsArgs<ExtArgs>
-  subscriptionItems?: boolean | Prisma.Box$subscriptionItemsArgs<ExtArgs>
   grandmaOfMonths?: boolean | Prisma.Box$grandmaOfMonthsArgs<ExtArgs>
   _count?: boolean | Prisma.BoxCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1292,7 +1160,6 @@ export type $BoxPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     boxItems: Prisma.$BoxItemPayload<ExtArgs>[]
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     specialOrderItems: Prisma.$SpecialOrderItemPayload<ExtArgs>[]
-    subscriptionItems: Prisma.$SubscriptionItemPayload<ExtArgs>[]
     grandmaOfMonths: Prisma.$GrandmaOfMonthPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1703,7 +1570,6 @@ export interface Prisma__BoxClient<T, Null = never, ExtArgs extends runtime.Type
   boxItems<T extends Prisma.Box$boxItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Box$boxItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BoxItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderItems<T extends Prisma.Box$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Box$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   specialOrderItems<T extends Prisma.Box$specialOrderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Box$specialOrderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpecialOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  subscriptionItems<T extends Prisma.Box$subscriptionItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Box$subscriptionItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   grandmaOfMonths<T extends Prisma.Box$grandmaOfMonthsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Box$grandmaOfMonthsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GrandmaOfMonthPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2213,30 +2079,6 @@ export type Box$specialOrderItemsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.SpecialOrderItemScalarFieldEnum | Prisma.SpecialOrderItemScalarFieldEnum[]
-}
-
-/**
- * Box.subscriptionItems
- */
-export type Box$subscriptionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SubscriptionItem
-   */
-  select?: Prisma.SubscriptionItemSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SubscriptionItem
-   */
-  omit?: Prisma.SubscriptionItemOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SubscriptionItemInclude<ExtArgs> | null
-  where?: Prisma.SubscriptionItemWhereInput
-  orderBy?: Prisma.SubscriptionItemOrderByWithRelationInput | Prisma.SubscriptionItemOrderByWithRelationInput[]
-  cursor?: Prisma.SubscriptionItemWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SubscriptionItemScalarFieldEnum | Prisma.SubscriptionItemScalarFieldEnum[]
 }
 
 /**

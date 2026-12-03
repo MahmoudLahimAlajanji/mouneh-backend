@@ -56,6 +56,7 @@ export type ItemMinAggregateOutputType = {
   story: string | null
   recipe: string | null
   isRechargeable: boolean | null
+  isShippable: boolean | null
 }
 
 export type ItemMaxAggregateOutputType = {
@@ -72,6 +73,7 @@ export type ItemMaxAggregateOutputType = {
   story: string | null
   recipe: string | null
   isRechargeable: boolean | null
+  isShippable: boolean | null
 }
 
 export type ItemCountAggregateOutputType = {
@@ -88,6 +90,7 @@ export type ItemCountAggregateOutputType = {
   story: number
   recipe: number
   isRechargeable: number
+  isShippable: number
   _all: number
 }
 
@@ -122,6 +125,7 @@ export type ItemMinAggregateInputType = {
   story?: true
   recipe?: true
   isRechargeable?: true
+  isShippable?: true
 }
 
 export type ItemMaxAggregateInputType = {
@@ -138,6 +142,7 @@ export type ItemMaxAggregateInputType = {
   story?: true
   recipe?: true
   isRechargeable?: true
+  isShippable?: true
 }
 
 export type ItemCountAggregateInputType = {
@@ -154,6 +159,7 @@ export type ItemCountAggregateInputType = {
   story?: true
   recipe?: true
   isRechargeable?: true
+  isShippable?: true
   _all?: true
 }
 
@@ -257,6 +263,7 @@ export type ItemGroupByOutputType = {
   story: string | null
   recipe: string | null
   isRechargeable: boolean
+  isShippable: boolean
   _count: ItemCountAggregateOutputType | null
   _avg: ItemAvgAggregateOutputType | null
   _sum: ItemSumAggregateOutputType | null
@@ -296,12 +303,13 @@ export type ItemWhereInput = {
   story?: Prisma.StringNullableFilter<"Item"> | string | null
   recipe?: Prisma.StringNullableFilter<"Item"> | string | null
   isRechargeable?: Prisma.BoolFilter<"Item"> | boolean
+  isShippable?: Prisma.BoolFilter<"Item"> | boolean
   grandMother?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   boxItems?: Prisma.BoxItemListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
   specialOrderItems?: Prisma.SpecialOrderItemListRelationFilter
-  subscriptionItems?: Prisma.SubscriptionItemListRelationFilter
+  subscriptionDayItems?: Prisma.SubscriptionDayItemListRelationFilter
 }
 
 export type ItemOrderByWithRelationInput = {
@@ -318,12 +326,13 @@ export type ItemOrderByWithRelationInput = {
   story?: Prisma.SortOrderInput | Prisma.SortOrder
   recipe?: Prisma.SortOrderInput | Prisma.SortOrder
   isRechargeable?: Prisma.SortOrder
+  isShippable?: Prisma.SortOrder
   grandMother?: Prisma.UserOrderByWithRelationInput
   category?: Prisma.CategoryOrderByWithRelationInput
   boxItems?: Prisma.BoxItemOrderByRelationAggregateInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   specialOrderItems?: Prisma.SpecialOrderItemOrderByRelationAggregateInput
-  subscriptionItems?: Prisma.SubscriptionItemOrderByRelationAggregateInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemOrderByRelationAggregateInput
 }
 
 export type ItemWhereUniqueInput = Prisma.AtLeast<{
@@ -343,12 +352,13 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   story?: Prisma.StringNullableFilter<"Item"> | string | null
   recipe?: Prisma.StringNullableFilter<"Item"> | string | null
   isRechargeable?: Prisma.BoolFilter<"Item"> | boolean
+  isShippable?: Prisma.BoolFilter<"Item"> | boolean
   grandMother?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   boxItems?: Prisma.BoxItemListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
   specialOrderItems?: Prisma.SpecialOrderItemListRelationFilter
-  subscriptionItems?: Prisma.SubscriptionItemListRelationFilter
+  subscriptionDayItems?: Prisma.SubscriptionDayItemListRelationFilter
 }, "id">
 
 export type ItemOrderByWithAggregationInput = {
@@ -365,6 +375,7 @@ export type ItemOrderByWithAggregationInput = {
   story?: Prisma.SortOrderInput | Prisma.SortOrder
   recipe?: Prisma.SortOrderInput | Prisma.SortOrder
   isRechargeable?: Prisma.SortOrder
+  isShippable?: Prisma.SortOrder
   _count?: Prisma.ItemCountOrderByAggregateInput
   _avg?: Prisma.ItemAvgOrderByAggregateInput
   _max?: Prisma.ItemMaxOrderByAggregateInput
@@ -389,6 +400,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   story?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   recipe?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   isRechargeable?: Prisma.BoolWithAggregatesFilter<"Item"> | boolean
+  isShippable?: Prisma.BoolWithAggregatesFilter<"Item"> | boolean
 }
 
 export type ItemCreateInput = {
@@ -402,12 +414,13 @@ export type ItemCreateInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother: Prisma.UserCreateNestedOneWithoutItemsInput
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateInput = {
@@ -424,10 +437,11 @@ export type ItemUncheckedCreateInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemUpdateInput = {
@@ -441,12 +455,13 @@ export type ItemUpdateInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grandMother?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateInput = {
@@ -463,10 +478,11 @@ export type ItemUncheckedUpdateInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyInput = {
@@ -483,6 +499,7 @@ export type ItemCreateManyInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
 }
 
 export type ItemUpdateManyMutationInput = {
@@ -496,6 +513,7 @@ export type ItemUpdateManyMutationInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ItemUncheckedUpdateManyInput = {
@@ -512,6 +530,7 @@ export type ItemUncheckedUpdateManyInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ItemListRelationFilter = {
@@ -538,6 +557,7 @@ export type ItemCountOrderByAggregateInput = {
   story?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
   isRechargeable?: Prisma.SortOrder
+  isShippable?: Prisma.SortOrder
 }
 
 export type ItemAvgOrderByAggregateInput = {
@@ -562,6 +582,7 @@ export type ItemMaxOrderByAggregateInput = {
   story?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
   isRechargeable?: Prisma.SortOrder
+  isShippable?: Prisma.SortOrder
 }
 
 export type ItemMinOrderByAggregateInput = {
@@ -578,6 +599,7 @@ export type ItemMinOrderByAggregateInput = {
   story?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
   isRechargeable?: Prisma.SortOrder
+  isShippable?: Prisma.SortOrder
 }
 
 export type ItemSumOrderByAggregateInput = {
@@ -704,20 +726,18 @@ export type ItemUpdateOneRequiredWithoutBoxItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutBoxItemsInput, Prisma.ItemUpdateWithoutBoxItemsInput>, Prisma.ItemUncheckedUpdateWithoutBoxItemsInput>
 }
 
-export type ItemCreateNestedOneWithoutSubscriptionItemsInput = {
-  create?: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionItemsInput>
-  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutSubscriptionItemsInput
+export type ItemCreateNestedOneWithoutSubscriptionDayItemsInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionDayItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionDayItemsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutSubscriptionDayItemsInput
   connect?: Prisma.ItemWhereUniqueInput
 }
 
-export type ItemUpdateOneWithoutSubscriptionItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionItemsInput>
-  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutSubscriptionItemsInput
-  upsert?: Prisma.ItemUpsertWithoutSubscriptionItemsInput
-  disconnect?: Prisma.ItemWhereInput | boolean
-  delete?: Prisma.ItemWhereInput | boolean
+export type ItemUpdateOneRequiredWithoutSubscriptionDayItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionDayItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionDayItemsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutSubscriptionDayItemsInput
+  upsert?: Prisma.ItemUpsertWithoutSubscriptionDayItemsInput
   connect?: Prisma.ItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutSubscriptionItemsInput, Prisma.ItemUpdateWithoutSubscriptionItemsInput>, Prisma.ItemUncheckedUpdateWithoutSubscriptionItemsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutSubscriptionDayItemsInput, Prisma.ItemUpdateWithoutSubscriptionDayItemsInput>, Prisma.ItemUncheckedUpdateWithoutSubscriptionDayItemsInput>
 }
 
 export type ItemCreateNestedOneWithoutOrderItemsInput = {
@@ -763,11 +783,12 @@ export type ItemCreateWithoutGrandMotherInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutGrandMotherInput = {
@@ -783,10 +804,11 @@ export type ItemUncheckedCreateWithoutGrandMotherInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutGrandMotherInput = {
@@ -832,6 +854,7 @@ export type ItemScalarWhereInput = {
   story?: Prisma.StringNullableFilter<"Item"> | string | null
   recipe?: Prisma.StringNullableFilter<"Item"> | string | null
   isRechargeable?: Prisma.BoolFilter<"Item"> | boolean
+  isShippable?: Prisma.BoolFilter<"Item"> | boolean
 }
 
 export type ItemCreateWithoutCategoryInput = {
@@ -845,11 +868,12 @@ export type ItemCreateWithoutCategoryInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother: Prisma.UserCreateNestedOneWithoutItemsInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutCategoryInput = {
@@ -865,10 +889,11 @@ export type ItemUncheckedCreateWithoutCategoryInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutCategoryInput = {
@@ -908,11 +933,12 @@ export type ItemCreateWithoutBoxItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother: Prisma.UserCreateNestedOneWithoutItemsInput
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutBoxItemsInput = {
@@ -929,9 +955,10 @@ export type ItemUncheckedCreateWithoutBoxItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutBoxItemsInput = {
@@ -961,11 +988,12 @@ export type ItemUpdateWithoutBoxItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grandMother?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutBoxItemsInput = {
@@ -982,12 +1010,13 @@ export type ItemUncheckedUpdateWithoutBoxItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
-export type ItemCreateWithoutSubscriptionItemsInput = {
+export type ItemCreateWithoutSubscriptionDayItemsInput = {
   name: string
   description: string
   image: string
@@ -998,6 +1027,7 @@ export type ItemCreateWithoutSubscriptionItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother: Prisma.UserCreateNestedOneWithoutItemsInput
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutItemInput
@@ -1005,7 +1035,7 @@ export type ItemCreateWithoutSubscriptionItemsInput = {
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutItemInput
 }
 
-export type ItemUncheckedCreateWithoutSubscriptionItemsInput = {
+export type ItemUncheckedCreateWithoutSubscriptionDayItemsInput = {
   id?: number
   grandMotherId: number
   categoryId: number
@@ -1019,28 +1049,29 @@ export type ItemUncheckedCreateWithoutSubscriptionItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutItemInput
 }
 
-export type ItemCreateOrConnectWithoutSubscriptionItemsInput = {
+export type ItemCreateOrConnectWithoutSubscriptionDayItemsInput = {
   where: Prisma.ItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionItemsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionDayItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionDayItemsInput>
 }
 
-export type ItemUpsertWithoutSubscriptionItemsInput = {
-  update: Prisma.XOR<Prisma.ItemUpdateWithoutSubscriptionItemsInput, Prisma.ItemUncheckedUpdateWithoutSubscriptionItemsInput>
-  create: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionItemsInput>
+export type ItemUpsertWithoutSubscriptionDayItemsInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutSubscriptionDayItemsInput, Prisma.ItemUncheckedUpdateWithoutSubscriptionDayItemsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutSubscriptionDayItemsInput, Prisma.ItemUncheckedCreateWithoutSubscriptionDayItemsInput>
   where?: Prisma.ItemWhereInput
 }
 
-export type ItemUpdateToOneWithWhereWithoutSubscriptionItemsInput = {
+export type ItemUpdateToOneWithWhereWithoutSubscriptionDayItemsInput = {
   where?: Prisma.ItemWhereInput
-  data: Prisma.XOR<Prisma.ItemUpdateWithoutSubscriptionItemsInput, Prisma.ItemUncheckedUpdateWithoutSubscriptionItemsInput>
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutSubscriptionDayItemsInput, Prisma.ItemUncheckedUpdateWithoutSubscriptionDayItemsInput>
 }
 
-export type ItemUpdateWithoutSubscriptionItemsInput = {
+export type ItemUpdateWithoutSubscriptionDayItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1051,6 +1082,7 @@ export type ItemUpdateWithoutSubscriptionItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grandMother?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutItemNestedInput
@@ -1058,7 +1090,7 @@ export type ItemUpdateWithoutSubscriptionItemsInput = {
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutItemNestedInput
 }
 
-export type ItemUncheckedUpdateWithoutSubscriptionItemsInput = {
+export type ItemUncheckedUpdateWithoutSubscriptionDayItemsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   grandMotherId?: Prisma.IntFieldUpdateOperationsInput | number
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1072,6 +1104,7 @@ export type ItemUncheckedUpdateWithoutSubscriptionItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutItemNestedInput
@@ -1088,11 +1121,12 @@ export type ItemCreateWithoutOrderItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother: Prisma.UserCreateNestedOneWithoutItemsInput
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutOrderItemsInput = {
@@ -1109,9 +1143,10 @@ export type ItemUncheckedCreateWithoutOrderItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutItemInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutOrderItemsInput = {
@@ -1141,11 +1176,12 @@ export type ItemUpdateWithoutOrderItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grandMother?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutOrderItemsInput = {
@@ -1162,9 +1198,10 @@ export type ItemUncheckedUpdateWithoutOrderItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutSpecialOrderItemsInput = {
@@ -1178,11 +1215,12 @@ export type ItemCreateWithoutSpecialOrderItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother: Prisma.UserCreateNestedOneWithoutItemsInput
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   boxItems?: Prisma.BoxItemCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutSpecialOrderItemsInput = {
@@ -1199,9 +1237,10 @@ export type ItemUncheckedCreateWithoutSpecialOrderItemsInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
   boxItems?: Prisma.BoxItemUncheckedCreateNestedManyWithoutItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutItemInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutItemInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutSpecialOrderItemsInput = {
@@ -1231,11 +1270,12 @@ export type ItemUpdateWithoutSpecialOrderItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grandMother?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutSpecialOrderItemsInput = {
@@ -1252,9 +1292,10 @@ export type ItemUncheckedUpdateWithoutSpecialOrderItemsInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyGrandMotherInput = {
@@ -1270,6 +1311,7 @@ export type ItemCreateManyGrandMotherInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
 }
 
 export type ItemUpdateWithoutGrandMotherInput = {
@@ -1283,11 +1325,12 @@ export type ItemUpdateWithoutGrandMotherInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutGrandMotherInput = {
@@ -1303,10 +1346,11 @@ export type ItemUncheckedUpdateWithoutGrandMotherInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutGrandMotherInput = {
@@ -1322,6 +1366,7 @@ export type ItemUncheckedUpdateManyWithoutGrandMotherInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ItemCreateManyCategoryInput = {
@@ -1337,6 +1382,7 @@ export type ItemCreateManyCategoryInput = {
   story?: string | null
   recipe?: string | null
   isRechargeable?: boolean
+  isShippable?: boolean
 }
 
 export type ItemUpdateWithoutCategoryInput = {
@@ -1350,11 +1396,12 @@ export type ItemUpdateWithoutCategoryInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grandMother?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
   boxItems?: Prisma.BoxItemUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutCategoryInput = {
@@ -1370,10 +1417,11 @@ export type ItemUncheckedUpdateWithoutCategoryInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   boxItems?: Prisma.BoxItemUncheckedUpdateManyWithoutItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutItemNestedInput
   specialOrderItems?: Prisma.SpecialOrderItemUncheckedUpdateManyWithoutItemNestedInput
-  subscriptionItems?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutItemNestedInput
+  subscriptionDayItems?: Prisma.SubscriptionDayItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutCategoryInput = {
@@ -1389,6 +1437,7 @@ export type ItemUncheckedUpdateManyWithoutCategoryInput = {
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipe?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRechargeable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isShippable?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -1400,14 +1449,14 @@ export type ItemCountOutputType = {
   boxItems: number
   orderItems: number
   specialOrderItems: number
-  subscriptionItems: number
+  subscriptionDayItems: number
 }
 
 export type ItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   boxItems?: boolean | ItemCountOutputTypeCountBoxItemsArgs
   orderItems?: boolean | ItemCountOutputTypeCountOrderItemsArgs
   specialOrderItems?: boolean | ItemCountOutputTypeCountSpecialOrderItemsArgs
-  subscriptionItems?: boolean | ItemCountOutputTypeCountSubscriptionItemsArgs
+  subscriptionDayItems?: boolean | ItemCountOutputTypeCountSubscriptionDayItemsArgs
 }
 
 /**
@@ -1444,8 +1493,8 @@ export type ItemCountOutputTypeCountSpecialOrderItemsArgs<ExtArgs extends runtim
 /**
  * ItemCountOutputType without action
  */
-export type ItemCountOutputTypeCountSubscriptionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SubscriptionItemWhereInput
+export type ItemCountOutputTypeCountSubscriptionDayItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionDayItemWhereInput
 }
 
 
@@ -1463,12 +1512,13 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   story?: boolean
   recipe?: boolean
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   boxItems?: boolean | Prisma.Item$boxItemsArgs<ExtArgs>
   orderItems?: boolean | Prisma.Item$orderItemsArgs<ExtArgs>
   specialOrderItems?: boolean | Prisma.Item$specialOrderItemsArgs<ExtArgs>
-  subscriptionItems?: boolean | Prisma.Item$subscriptionItemsArgs<ExtArgs>
+  subscriptionDayItems?: boolean | Prisma.Item$subscriptionDayItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
@@ -1486,6 +1536,7 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   story?: boolean
   recipe?: boolean
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
@@ -1504,6 +1555,7 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   story?: boolean
   recipe?: boolean
   isRechargeable?: boolean
+  isShippable?: boolean
   grandMother?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
@@ -1522,16 +1574,17 @@ export type ItemSelectScalar = {
   story?: boolean
   recipe?: boolean
   isRechargeable?: boolean
+  isShippable?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "grandMotherId" | "categoryId" | "name" | "description" | "image" | "price" | "size" | "season" | "stockQuantity" | "story" | "recipe" | "isRechargeable", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "grandMotherId" | "categoryId" | "name" | "description" | "image" | "price" | "size" | "season" | "stockQuantity" | "story" | "recipe" | "isRechargeable" | "isShippable", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grandMother?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   boxItems?: boolean | Prisma.Item$boxItemsArgs<ExtArgs>
   orderItems?: boolean | Prisma.Item$orderItemsArgs<ExtArgs>
   specialOrderItems?: boolean | Prisma.Item$specialOrderItemsArgs<ExtArgs>
-  subscriptionItems?: boolean | Prisma.Item$subscriptionItemsArgs<ExtArgs>
+  subscriptionDayItems?: boolean | Prisma.Item$subscriptionDayItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1551,7 +1604,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     boxItems: Prisma.$BoxItemPayload<ExtArgs>[]
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     specialOrderItems: Prisma.$SpecialOrderItemPayload<ExtArgs>[]
-    subscriptionItems: Prisma.$SubscriptionItemPayload<ExtArgs>[]
+    subscriptionDayItems: Prisma.$SubscriptionDayItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1567,6 +1620,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     story: string | null
     recipe: string | null
     isRechargeable: boolean
+    isShippable: boolean
   }, ExtArgs["result"]["item"]>
   composites: {}
 }
@@ -1966,7 +2020,7 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
   boxItems<T extends Prisma.Item$boxItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$boxItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BoxItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderItems<T extends Prisma.Item$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   specialOrderItems<T extends Prisma.Item$specialOrderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$specialOrderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpecialOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  subscriptionItems<T extends Prisma.Item$subscriptionItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$subscriptionItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptionDayItems<T extends Prisma.Item$subscriptionDayItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$subscriptionDayItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionDayItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2009,6 +2063,7 @@ export interface ItemFieldRefs {
   readonly story: Prisma.FieldRef<"Item", 'String'>
   readonly recipe: Prisma.FieldRef<"Item", 'String'>
   readonly isRechargeable: Prisma.FieldRef<"Item", 'Boolean'>
+  readonly isShippable: Prisma.FieldRef<"Item", 'Boolean'>
 }
     
 
@@ -2482,27 +2537,27 @@ export type Item$specialOrderItemsArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
- * Item.subscriptionItems
+ * Item.subscriptionDayItems
  */
-export type Item$subscriptionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Item$subscriptionDayItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the SubscriptionItem
+   * Select specific fields to fetch from the SubscriptionDayItem
    */
-  select?: Prisma.SubscriptionItemSelect<ExtArgs> | null
+  select?: Prisma.SubscriptionDayItemSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the SubscriptionItem
+   * Omit specific fields from the SubscriptionDayItem
    */
-  omit?: Prisma.SubscriptionItemOmit<ExtArgs> | null
+  omit?: Prisma.SubscriptionDayItemOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.SubscriptionItemInclude<ExtArgs> | null
-  where?: Prisma.SubscriptionItemWhereInput
-  orderBy?: Prisma.SubscriptionItemOrderByWithRelationInput | Prisma.SubscriptionItemOrderByWithRelationInput[]
-  cursor?: Prisma.SubscriptionItemWhereUniqueInput
+  include?: Prisma.SubscriptionDayItemInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionDayItemWhereInput
+  orderBy?: Prisma.SubscriptionDayItemOrderByWithRelationInput | Prisma.SubscriptionDayItemOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionDayItemWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.SubscriptionItemScalarFieldEnum | Prisma.SubscriptionItemScalarFieldEnum[]
+  distinct?: Prisma.SubscriptionDayItemScalarFieldEnum | Prisma.SubscriptionDayItemScalarFieldEnum[]
 }
 
 /**

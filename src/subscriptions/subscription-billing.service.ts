@@ -1,11 +1,10 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { OrderType, PaymentMethod, SubscriptionStatus } from '../generated/prisma/client';
+import { HttpException, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Prisma, SubscriptionDayStatus, SubscriptionStatus, TransactionType } from '../generated/prisma/client';
+import { lockUser } from '../common/lock-user';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { OrdersService } from '../orders/orders.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { nextBillingDate } from './subscriptions.service';
-
-const utcDay = (date: Date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+import { LOCK_MS } from './subscriptions.service';
 
 @Injectable()
 export class SubscriptionBillingService implements OnModuleInit, OnModuleDestroy {
@@ -15,8 +14,8 @@ export class SubscriptionBillingService implements OnModuleInit, OnModuleDestroy
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly orders: OrdersService,
     private readonly notifications: NotificationsGateway,
+    private readonly orders: OrdersService,
   ) {}
 
   onModuleInit() {
@@ -32,45 +31,93 @@ export class SubscriptionBillingService implements OnModuleInit, OnModuleDestroy
     if (this.running) return;
     this.running = true;
     try {
-      const due = await this.prisma.subscription.findMany({
+      const due = await this.prisma.subscriptionDay.findMany({
         where: {
-          status: SubscriptionStatus.ACTIVE,
-          nextBillingDate: { lte: new Date() },
-          user: { isActive: true },
+          status: SubscriptionDayStatus.SCHEDULED,
+          date: { lt: new Date(Date.now() + LOCK_MS) },
+          subscription: { status: { not: SubscriptionStatus.PENDING } },
         },
-        select: { id: true, userId: true, addressId: true, planType: true, nextBillingDate: true },
-        orderBy: [{ nextBillingDate: 'asc' }, { id: 'asc' }],
+        select: { id: true, subscriptionId: true, subscription: { select: { userId: true } } },
+        orderBy: [{ date: 'asc' }, { id: 'asc' }],
         take: 100,
       });
-      for (const sub of due) {
-        const next = utcDay(nextBillingDate(new Date(), sub.planType));
-        const claimed = await this.prisma.subscription.updateMany({
-          where: { id: sub.id, status: SubscriptionStatus.ACTIVE, nextBillingDate: sub.nextBillingDate },
-          data: { nextBillingDate: next },
-        });
-        if (!claimed.count) continue;
+      for (const day of due) {
+        const userId = day.subscription.userId;
         try {
-          await this.orders.create(sub.userId, {
-            orderType: OrderType.SUBSCRIPTION,
-            paymentMethod: PaymentMethod.WALLET,
-            subscriptionId: sub.id,
-             ...(sub.addressId != null
-              ? { addressId: sub.addressId }
-              : { delivery: { pickup: true } }),
-          });
-        } catch {
-          // إعادة المحاولة غداً (لا كل ساعة) حتى لا يبقى الاشتراك الفاشل في مقدمة الطابور
-          const retry = utcDay(new Date(Date.now() + 24 * 60 * 60 * 1000));
-          await this.prisma.subscription.updateMany({
-            where: { id: sub.id, status: SubscriptionStatus.ACTIVE, nextBillingDate: next },
-            data: { nextBillingDate: retry },
-          });
-          this.notifications.notify(sub.userId, 'subscription.billing-failed', { subscriptionId: sub.id });
-          this.logger.warn(`Subscription ${sub.id} billing failed`);
+          const orderId = await this.settle(day.id, day.subscriptionId, userId);
+          if (orderId) {
+            this.notifications.notify(userId, 'subscription.day-settled', { subscriptionId: day.subscriptionId, dayId: day.id, orderId });
+            void this.orders.notifyMakers(orderId);
+          }
+        } catch (error) {
+          this.logger.warn(`Subscription day ${day.id} settlement failed`);
+          if (error instanceof HttpException && error.getStatus() < 500) {
+            try {
+              await this.refundDay(day.id, day.subscriptionId, userId);
+              this.notifications.notify(userId, 'subscription.day-failed', { subscriptionId: day.subscriptionId, dayId: day.id });
+            } catch {
+              this.logger.warn(`Subscription day ${day.id} refund failed`);
+            }
+          }
         }
       }
     } finally {
       this.running = false;
+    }
+  }
+
+  private settle(dayId: number, subscriptionId: number, userId: number): Promise<number | null> {
+    return this.prisma.$transaction(async (tx) => {
+      if (!await lockUser(tx, userId)) return null;
+      const day = await tx.subscriptionDay.findFirst({
+        where: { id: dayId, status: SubscriptionDayStatus.SCHEDULED },
+        include: { items: true, subscription: { select: { id: true, userId: true, addressId: true } } },
+      });
+      if (!day) return null; 
+      const order = await this.orders.createSubscriptionOrder(tx, day.subscription, day);
+      await tx.subscriptionDay.update({
+        where: { id: dayId },
+        data: { status: SubscriptionDayStatus.SETTLED, settledAt: new Date() },
+      });
+      await this.expireIfDone(tx, subscriptionId);
+      return order.id;
+    });
+  }
+
+  
+  private refundDay(dayId: number, subscriptionId: number, userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      if (!await lockUser(tx, userId)) return;
+      const day = await tx.subscriptionDay.findFirst({
+        where: { id: dayId, status: SubscriptionDayStatus.SCHEDULED }, select: { heldAmount: true },
+      });
+      if (!day) return;
+      if (day.heldAmount.gt(0)) {
+        const wallet = await tx.wallet.findUniqueOrThrow({ where: { userId }, select: { id: true } });
+        await tx.wallet.update({
+          where: { id: wallet.id },
+          data: { balance: { increment: day.heldAmount }, heldBalance: { decrement: day.heldAmount } },
+        });
+        await tx.walletTransaction.create({ data: {
+          walletId: wallet.id, type: TransactionType.REFUND, amount: day.heldAmount,
+          note: `Subscription #${subscriptionId} day could not be fulfilled`,
+        } });
+      }
+      await tx.subscriptionDay.update({
+        where: { id: dayId },
+        data: { status: SubscriptionDayStatus.CANCELLED, cancelledAt: new Date(), heldAmount: 0 },
+      });
+      await this.expireIfDone(tx, subscriptionId);
+    });
+  }
+
+  private async expireIfDone(tx: Prisma.TransactionClient, subscriptionId: number) {
+    const left = await tx.subscriptionDay.count({ where: { subscriptionId, status: SubscriptionDayStatus.SCHEDULED } });
+    if (!left) {
+      await tx.subscription.updateMany({
+        where: { id: subscriptionId, status: SubscriptionStatus.ACTIVE },
+        data: { status: SubscriptionStatus.EXPIRED, endDate: new Date() },
+      });
     }
   }
 }

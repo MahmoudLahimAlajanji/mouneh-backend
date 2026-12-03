@@ -64,7 +64,8 @@ export const ModelName = {
   BoxItem: 'BoxItem',
   GrandmaOfMonth: 'GrandmaOfMonth',
   Subscription: 'Subscription',
-  SubscriptionItem: 'SubscriptionItem',
+  SubscriptionDay: 'SubscriptionDay',
+  SubscriptionDayItem: 'SubscriptionDayItem',
   SpecialOrderRequest: 'SpecialOrderRequest',
   Order: 'Order',
   OrderItem: 'OrderItem',
@@ -190,7 +191,8 @@ export const ItemScalarFieldEnum = {
   stockQuantity: 'stockQuantity',
   story: 'story',
   recipe: 'recipe',
-  isRechargeable: 'isRechargeable'
+  isRechargeable: 'isRechargeable',
+  isShippable: 'isShippable'
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
@@ -252,10 +254,11 @@ export const SubscriptionScalarFieldEnum = {
   userId: 'userId',
   addressId: 'addressId',
   price: 'price',
+  discount: 'discount',
+  planFee: 'planFee',
   planType: 'planType',
   status: 'status',
   startDate: 'startDate',
-  nextBillingDate: 'nextBillingDate',
   endDate: 'endDate',
   cancelledAt: 'cancelledAt'
 } as const
@@ -263,16 +266,28 @@ export const SubscriptionScalarFieldEnum = {
 export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
 
 
-export const SubscriptionItemScalarFieldEnum = {
+export const SubscriptionDayScalarFieldEnum = {
   id: 'id',
   subscriptionId: 'subscriptionId',
+  date: 'date',
+  status: 'status',
+  heldAmount: 'heldAmount',
+  cancelledAt: 'cancelledAt',
+  settledAt: 'settledAt'
+} as const
+
+export type SubscriptionDayScalarFieldEnum = (typeof SubscriptionDayScalarFieldEnum)[keyof typeof SubscriptionDayScalarFieldEnum]
+
+
+export const SubscriptionDayItemScalarFieldEnum = {
+  id: 'id',
+  dayId: 'dayId',
   itemId: 'itemId',
-  boxId: 'boxId',
   quantity: 'quantity',
   price: 'price'
 } as const
 
-export type SubscriptionItemScalarFieldEnum = (typeof SubscriptionItemScalarFieldEnum)[keyof typeof SubscriptionItemScalarFieldEnum]
+export type SubscriptionDayItemScalarFieldEnum = (typeof SubscriptionDayItemScalarFieldEnum)[keyof typeof SubscriptionDayItemScalarFieldEnum]
 
 
 export const SpecialOrderRequestScalarFieldEnum = {

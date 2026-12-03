@@ -105,10 +105,15 @@ export type GrandmaOfMonth = Prisma.GrandmaOfMonthModel
  */
 export type Subscription = Prisma.SubscriptionModel
 /**
- * Model SubscriptionItem
+ * Model SubscriptionDay
  * 
  */
-export type SubscriptionItem = Prisma.SubscriptionItemModel
+export type SubscriptionDay = Prisma.SubscriptionDayModel
+/**
+ * Model SubscriptionDayItem
+ * 
+ */
+export type SubscriptionDayItem = Prisma.SubscriptionDayItemModel
 /**
  * Model SpecialOrderRequest
  * 

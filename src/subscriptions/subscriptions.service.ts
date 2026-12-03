@@ -1,11 +1,41 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { PlanType, Prisma, SubscriptionStatus } from '../generated/prisma/client';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common'; // [معدّل]
+import { ConfigService } from '@nestjs/config'; // [معدّل]
+import { PlanType, Prisma, Role, SubscriptionDayStatus, SubscriptionStatus, TransactionType } from '../generated/prisma/client'; // [معدّل]
 import { PaginationDto } from '../common/dto/pagination.dto';
+import { lockUser } from '../common/lock-user';
+import { sumMoney } from '../orders/orders.accounting';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateSubscriptionDto } from './dto/create-subscription.dto';
+import { CreateSubscriptionDto, SubscriptionLineDto, UpdateSubscriptionDayDto } from './dto/create-subscription.dto';
 import { AdminListSubscriptionsDto } from './dto/admin-list-subscriptions.dto';
 
-export function nextBillingDate(start: Date, plan: PlanType): Date {
+export const MEALS_CATEGORY_ID = 3;
+export const LOCK_MS = 24 * 60 * 60 * 1000;
+const DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); // خصم 10% مرة واحدة عند أول اشتراك
+const PLAN_FEES: Record<PlanType, Prisma.Decimal> = {
+  [PlanType.WEEKLY]: new Prisma.Decimal('5.00'),
+  [PlanType.MONTHLY]: new Prisma.Decimal('15.00'),
+};
+
+const detailInclude = {
+  days: {
+    orderBy: { date: 'asc' as const },
+    include: {
+      items: { orderBy: { id: 'asc' as const }, include: { item: { select: { id: true, name: true, image: true } } } },
+    },
+  },
+} satisfies Prisma.SubscriptionInclude;
+
+const utcDay = (date: Date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+const isLocked = (date: Date, now: Date) => date.getTime() - now.getTime() < LOCK_MS;
+const lineTotal = (lines: { price: Prisma.Decimal; quantity: number }[]) => sumMoney(lines.map((line) => line.price.mul(line.quantity)));
+const money = (value: Prisma.Decimal) => value.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+// [معدّل] الخصم بالوحدة (نفس تقريب priceSources) ليتطابق المحجوز مع مجموع بنود الطلب بالقرش
+const discountedUnit = (price: Prisma.Decimal) => money(price.times(DISCOUNT_FACTOR));
+const discountedTotal = (lines: { price: Prisma.Decimal; quantity: number }[]) =>
+  sumMoney(lines.map((line) => discountedUnit(line.price).mul(line.quantity)));
+
+// نهاية فترة الخطة (غير شاملة): أسبوعية = 7 أيام، شهرية = شهر تقويمي
+export function planEndDate(start: Date, plan: PlanType): Date {
   const date = new Date(start);
   if (plan === PlanType.WEEKLY) {
     date.setUTCDate(date.getUTCDate() + 7);
@@ -13,80 +43,258 @@ export function nextBillingDate(start: Date, plan: PlanType): Date {
   }
   const day = date.getUTCDate();
   date.setUTCDate(1);
-  date.setUTCMonth(date.getUTCMonth() + (plan === PlanType.MONTHLY ? 1 : 3));
+  date.setUTCMonth(date.getUTCMonth() + 1);
   const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
   date.setUTCDate(Math.min(day, lastDay));
   return date;
 }
 
+// السعر عند أول تأكيد: مجموع الوجبات - 10% + رسم الخطة. المحجوز لكل يوم = مجموع بنوده بعد الخصم بالوحدة
+export function quote(days: { items: { price: Prisma.Decimal; quantity: number }[] }[], planType: PlanType) { // [معدّل]
+  const subtotal = sumMoney(days.map((day) => lineTotal(day.items)));
+  const held = days.map((day) => discountedTotal(day.items));
+  const mealsTotal = sumMoney(held);
+  const fee = PLAN_FEES[planType];
+  return { subtotal, discount: subtotal.minus(mealsTotal), mealsTotal, fee, total: mealsTotal.plus(fee), held };
+}
+
 @Injectable()
 export class SubscriptionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService) {} // [معدّل]
 
+  // يتحقق أن كل الوجبات من فئة Meals ومن جدّات فعّالات، ويثبّت السعر (kept = أسعار الوجبات الموجودة أصلاً في اليوم)
+  private async priceLines(tx: Prisma.TransactionClient, lines: SubscriptionLineDto[], kept?: Map<number, Prisma.Decimal>) {
+    const ids = new Set<number>();
+    for (const line of lines) {
+      if (ids.has(line.itemId)) throw new BadRequestException('Combine duplicate meals into one line');
+      ids.add(line.itemId);
+    }
+    const items = await tx.item.findMany({
+      where: { id: { in: [...ids] }, categoryId: MEALS_CATEGORY_ID, grandMother: { isActive: true } },
+      select: { id: true, price: true },
+    });
+    if (items.length !== ids.size) throw new BadRequestException('Only available items from the Meals category can be scheduled');
+    const prices = new Map(items.map(({ id, price }) => [id, price]));
+    return lines.map(({ itemId, quantity }) => ({ itemId, quantity, price: kept?.get(itemId) ?? prices.get(itemId)! }));
+  }
+
+  // حفظ جدول الوجبات حسب اليوم (بدون أي خصم من المحفظة) — الدفع عند confirm
   async create(userId: number, input: CreateSubscriptionDto) {
-   const now = new Date();
-    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    const startDate = input.startDate ? new Date(input.startDate) : today;
-    if (!Number.isFinite(startDate.getTime()) || startDate < today) {
-       throw new BadRequestException('The subscription start must be now or in the future');
-     }
+    const now = new Date();
+    const seen = new Set<number>();
+    const days = input.days.map((day) => {
+      const parsed = new Date(day.date);
+      if (!Number.isFinite(parsed.getTime())) throw new BadRequestException('Invalid day date');
+      const date = utcDay(parsed);
+      if (seen.has(date.getTime())) throw new BadRequestException('Each date can be scheduled only once');
+      seen.add(date.getTime());
+      if (isLocked(date, now)) throw new BadRequestException('Each day must be at least 24 hours in the future');
+      return { date, items: day.items };
+    }).sort((a, b) => a.date.getTime() - b.date.getTime());
 
-    const keys = new Set<string>();
-    for (const line of input.items) {
-      if ((line.itemId == null) === (line.boxId == null)) {
-        throw new BadRequestException('Each subscription line needs exactly one item or box');
-      }
-      const key = line.itemId != null ? `item:${line.itemId}` : `box:${line.boxId}`;
-      if (keys.has(key)) throw new BadRequestException('Combine duplicate items or boxes into one line');
-      keys.add(key);
+    const startDate = days[0].date;
+    if (days[days.length - 1].date >= planEndDate(startDate, input.planType)) {
+      throw new BadRequestException('All days must fall inside the plan period');
     }
 
-    const  subscription  = await this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUniqueOrThrow({
-        where: { id: userId }, select: { email: true, fullName: true },
-      });
+    return this.prisma.$transaction(async (tx) => {
       if (input.addressId != null && !await tx.address.findFirst({ where: { id: input.addressId, userId } })) {
         throw new NotFoundException('Address not found');
       }
-
-      const items = await tx.item.findMany({
-        where: { id: { in: input.items.flatMap((line) => line.itemId == null ? [] : [line.itemId]) }, grandMother: { isActive: true } },
-        select: { id: true, price: true },
-      });
-      const boxes = await tx.box.findMany({
-        where: { id: { in: input.items.flatMap((line) => line.boxId == null ? [] : [line.boxId]) }, isAvailable: true },
-        select: { id: true, totalPrice: true },
-      });
-      const itemPrices = new Map(items.map(({ id, price }) => [id, price]));
-      const boxPrices = new Map(boxes.map(({ id, totalPrice }) => [id, totalPrice]));
-      const lines = input.items.map(({ itemId, boxId, quantity }) => {
-        const price = itemId != null ? itemPrices.get(itemId) : boxPrices.get(boxId!);
-        if (!price) throw new NotFoundException('A subscription item or box is unavailable');
-        return { itemId, boxId, quantity, price };
-      });
-      const price = lines.reduce((sum, line) => sum.plus(line.price.mul(line.quantity)), new Prisma.Decimal(0));
-      const subscription = await tx.subscription.create({
+      const priced: { date: Date; items: { itemId: number; quantity: number; price: Prisma.Decimal }[] }[] = [];
+      for (const day of days) priced.push({ date: day.date, items: await this.priceLines(tx, day.items) });
+      const q = quote(priced, input.planType);
+      return tx.subscription.create({
         data: {
           userId,
           addressId: input.addressId,
           planType: input.planType,
-          status: SubscriptionStatus.ACTIVE,
           startDate,
-          nextBillingDate: startDate,
-          price,
-          items: { createMany: { data: lines } },
+          price: q.total,
+          discount: q.discount,
+          planFee: q.fee,
+          days: { create: priced.map(({ date, items }) => ({ date, items: { createMany: { data: items } } })) },
         },
-        include: { items: true },
+        include: detailInclude,
       });
-      return subscription;
     });
-    return subscription;
+  }
+
+  // التأكيد + الدفعة الأولى: يُخصم (وجبات - 10% + رسم الخطة) من الرصيد، ويُحجز ثمن الوجبات موزعاً على الأيام
+  async confirm(userId: number, id: number) {
+    return this.prisma.$transaction(async (tx) => {
+      if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
+      const current = await tx.subscription.findFirst({
+        where: { id, userId },
+        include: { days: { where: { status: SubscriptionDayStatus.SCHEDULED }, orderBy: { date: 'asc' }, include: { items: true } } },
+      });
+      if (!current) throw new NotFoundException('Subscription not found');
+      if (current.status !== SubscriptionStatus.PENDING) throw new ConflictException('Subscription is already confirmed or closed');
+      if (current.days.length === 0) throw new ConflictException('The schedule has no days');
+      if (current.days.some((day) => isLocked(day.date, new Date()))) {
+        throw new ConflictException('A scheduled day is less than 24 hours away; remove it or create a new schedule');
+      }
+
+      const q = quote(current.days, current.planType);
+      // [معدّل] خصم ذري: الشرط balance >= total داخل الـ UPDATE نفسه
+      const wallet = await tx.wallet.upsert({ where: { userId }, create: { userId }, update: {}, select: { id: true } });
+      const debited = await tx.wallet.updateMany({
+        where: { id: wallet.id, balance: { gte: q.total } },
+        data: { balance: { decrement: q.total }, heldBalance: { increment: q.mealsTotal } },
+      });
+      if (!debited.count) throw new ConflictException(`Insufficient wallet balance: ${q.total.toFixed(2)} required`);
+      await tx.walletTransaction.createMany({ data: [
+        { walletId: wallet.id, type: TransactionType.HOLD, amount: q.mealsTotal, note: `Subscription #${id} meals (10% first-subscription discount applied)` },
+        { walletId: wallet.id, type: TransactionType.PAYMENT, amount: q.fee, note: `Subscription #${id} ${current.planType} plan fee` },
+      ] });
+      // [معدّل] رسم الخطة يُودَع في محفظة الأدمن
+      const admin = await tx.user.findFirst({
+        where: { email: this.config.get<string>('ADMIN_EMAIL'), role: Role.ADMIN, isActive: true }, select: { id: true },
+      });
+      if (!admin) throw new ServiceUnavailableException('The platform settlement wallet is unavailable.');
+      const adminWallet = await tx.wallet.upsert({
+        where: { userId: admin.id },
+        create: { userId: admin.id, balance: q.fee },
+        update: { balance: { increment: q.fee } },
+        select: { id: true },
+      });
+      await tx.walletTransaction.create({ data: {
+        walletId: adminWallet.id, type: TransactionType.DEPOSIT, amount: q.fee, note: `Subscription #${id} plan fee`,
+      } });
+      for (const [index, day] of current.days.entries()) {
+        await tx.subscriptionDay.update({ where: { id: day.id }, data: { heldAmount: q.held[index] } });
+      }
+      await tx.subscription.update({
+        where: { id },
+        data: { status: SubscriptionStatus.ACTIVE, price: q.total, discount: q.discount, planFee: q.fee },
+      });
+      return tx.subscription.findUniqueOrThrow({ where: { id }, include: detailInclude });
+    });
+  }
+
+  // معاينة فرق السعر (save=false) أو حفظ التعديل مع الخصم/الاسترداد من المحفظة في نفس المعاملة (save=true)
+  private changeDay(userId: number, id: number, dayId: number, input: UpdateSubscriptionDayDto, save: boolean) {
+    return this.prisma.$transaction(async (tx) => {
+      if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
+      const sub = await tx.subscription.findFirst({ where: { id, userId }, select: { status: true, planType: true } });
+      if (!sub) throw new NotFoundException('Subscription not found');
+      if (sub.status !== SubscriptionStatus.PENDING && sub.status !== SubscriptionStatus.ACTIVE) {
+        throw new ConflictException('Subscription cannot be edited');
+      }
+      const day = await tx.subscriptionDay.findFirst({ where: { id: dayId, subscriptionId: id }, include: { items: true } });
+      if (!day) throw new NotFoundException('Subscription day not found');
+      if (day.status !== SubscriptionDayStatus.SCHEDULED) throw new ConflictException('This day is cancelled or settled');
+      const confirmed = sub.status === SubscriptionStatus.ACTIVE;
+      if (confirmed && isLocked(day.date, new Date())) {
+        throw new ConflictException('Meals can be changed up to 24 hours before the scheduled day');
+      }
+
+      const lines = await this.priceLines(tx, input.items, new Map(day.items.map(({ itemId, price }) => [itemId, price])));
+      // [معدّل] الفرق = (المجموع الجديد - القديم) بعد خصم الـ 10% لكل وحدة، ليبقى متطابقاً مع المحجوز؛ قبل التأكيد لا يوجد أثر على المحفظة
+      let effect = confirmed ? discountedTotal(lines).minus(discountedTotal(day.items)) : new Prisma.Decimal(0);
+      if (effect.lt(0)) effect = Prisma.Decimal.max(effect, day.heldAmount.negated());
+      const wallet = await tx.wallet.upsert({ where: { userId }, create: { userId }, update: {}, select: { id: true, balance: true } });
+      const sufficient = !effect.gt(0) || wallet.balance.gte(effect);
+      const message = sufficient ? null : `Insufficient wallet balance: ${effect.toFixed(2)} required, ${wallet.balance.toFixed(2)} available`;
+
+      if (!save) {
+        return {
+          subscriptionId: id, dayId,
+          difference: effect.toFixed(2),
+          action: effect.gt(0) ? 'CHARGE' : effect.lt(0) ? 'REFUND' : 'NONE',
+          walletBalance: wallet.balance.toFixed(2),
+          sufficient, message,
+        };
+      }
+      if (!sufficient) throw new ConflictException(message!);
+
+      await tx.subscriptionDayItem.deleteMany({ where: { dayId } });
+      await tx.subscriptionDayItem.createMany({ data: lines.map((line) => ({ ...line, dayId })) });
+      if (confirmed && !effect.isZero()) {
+        const amount = effect.abs();
+        // [معدّل] الخصم ذري، والاسترداد عادي
+        if (effect.gt(0)) {
+          const ok = await tx.wallet.updateMany({
+            where: { id: wallet.id, balance: { gte: amount } },
+            data: { balance: { decrement: amount }, heldBalance: { increment: amount } },
+          });
+          if (!ok.count) throw new ConflictException('Insufficient wallet balance');
+        } else {
+          await tx.wallet.update({
+            where: { id: wallet.id },
+            data: { balance: { increment: amount }, heldBalance: { decrement: amount } },
+          });
+        }
+        await tx.walletTransaction.create({ data: {
+          walletId: wallet.id,
+          type: effect.gt(0) ? TransactionType.HOLD : TransactionType.REFUND,
+          amount,
+          note: `Subscription #${id} day ${day.date.toISOString().slice(0, 10)} meals changed`,
+        } });
+        await tx.subscriptionDay.update({ where: { id: dayId }, data: { heldAmount: { increment: effect } } });
+        await tx.subscription.update({ where: { id }, data: { price: { increment: effect } } });
+      }
+      if (!confirmed) {
+        const all = await tx.subscriptionDay.findMany({
+          where: { subscriptionId: id, status: SubscriptionDayStatus.SCHEDULED }, orderBy: { date: 'asc' }, include: { items: true },
+        });
+        const q = quote(all, sub.planType);
+        await tx.subscription.update({ where: { id }, data: { price: q.total, discount: q.discount, planFee: q.fee } });
+      }
+      return tx.subscription.findUniqueOrThrow({ where: { id }, include: detailInclude });
+    });
+  }
+
+  previewDay(userId: number, id: number, dayId: number, input: UpdateSubscriptionDayDto) {
+    return this.changeDay(userId, id, dayId, input, false);
+  }
+
+  updateDay(userId: number, id: number, dayId: number, input: UpdateSubscriptionDayDto) {
+    return this.changeDay(userId, id, dayId, input, true);
+  }
+
+  // إلغاء يوم واحد قبل 24 ساعة: يعود المبلغ المحجوز لهذا اليوم إلى رصيد المحفظة (رسم الخطة لا يُسترد)
+  async cancelDay(userId: number, id: number, dayId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
+      const sub = await tx.subscription.findFirst({ where: { id, userId }, select: { status: true } });
+      if (!sub) throw new NotFoundException('Subscription not found');
+      if (sub.status !== SubscriptionStatus.PENDING && sub.status !== SubscriptionStatus.ACTIVE) {
+        throw new ConflictException('Subscription cannot be edited');
+      }
+      const day = await tx.subscriptionDay.findFirst({ where: { id: dayId, subscriptionId: id } });
+      if (!day) throw new NotFoundException('Subscription day not found');
+      if (day.status !== SubscriptionDayStatus.SCHEDULED) throw new ConflictException('This day is already cancelled or settled');
+      const now = new Date();
+      if (sub.status === SubscriptionStatus.ACTIVE && isLocked(day.date, now)) {
+        throw new ConflictException('A day can be cancelled up to 24 hours before its date');
+      }
+      if (day.heldAmount.gt(0)) {
+        const wallet = await tx.wallet.findUniqueOrThrow({ where: { userId }, select: { id: true } });
+        await tx.wallet.update({
+          where: { id: wallet.id },
+          data: { balance: { increment: day.heldAmount }, heldBalance: { decrement: day.heldAmount } },
+        });
+        await tx.walletTransaction.create({ data: {
+          walletId: wallet.id, type: TransactionType.REFUND, amount: day.heldAmount,
+          note: `Subscription #${id} day ${day.date.toISOString().slice(0, 10)} cancelled`,
+        } });
+      }
+      await tx.subscriptionDay.update({ where: { id: dayId }, data: { status: SubscriptionDayStatus.CANCELLED, cancelledAt: now, heldAmount: 0 } });
+      const left = await tx.subscriptionDay.count({ where: { subscriptionId: id, status: SubscriptionDayStatus.SCHEDULED } });
+      if (!left) {
+        await tx.subscription.updateMany({
+          where: { id, status: SubscriptionStatus.ACTIVE }, data: { status: SubscriptionStatus.CANCELLED, cancelledAt: now, endDate: now },
+        });
+      }
+      return tx.subscription.findUniqueOrThrow({ where: { id }, include: detailInclude });
+    });
   }
 
   async list(userId: number, pagination: PaginationDto) {
     const where = { userId };
     const [data, total] = await this.prisma.$transaction([
-      this.prisma.subscription.findMany({ where, include: { items: true }, orderBy: { id: 'desc' }, skip: pagination.skip, take: pagination.limit }),
+      this.prisma.subscription.findMany({ where, include: detailInclude, orderBy: { id: 'desc' }, skip: pagination.skip, take: pagination.limit }),
       this.prisma.subscription.count({ where }),
     ]);
     return { data, total, page: pagination.page, limit: pagination.limit };
@@ -109,7 +317,7 @@ export class SubscriptionsService {
       where, skip, take: limit, orderBy: { id: 'desc' },
       include: {
         user: { select: { id: true, fullName: true, email: true, phone: true } },
-        items: { include: { item: { select: { id: true, name: true } }, box: { select: { id: true, name: true } } } },
+        days: { orderBy: { date: 'asc' }, include: { items: { include: { item: { select: { id: true, name: true } } } } } },
       },
     }),
     this.prisma.subscription.count({ where }),
@@ -118,32 +326,37 @@ export class SubscriptionsService {
 }
 
   async get(userId: number, id: number) {
-    const row = await this.prisma.subscription.findFirst({ where: { userId, id }, include: { items: true } });
+    const row = await this.prisma.subscription.findFirst({ where: { userId, id }, include: detailInclude });
     if (!row) throw new NotFoundException('Subscription not found');
     return row;
   }
 
-  async changeStatus(userId: number, id: number, status: SubscriptionStatus) {
+  // إلغاء الاشتراك: تُلغى الأيام التي بقي عليها 24 ساعة فأكثر ويُرد محجوزها، أما ما دونها فتُسوّيه المهمة
+  async cancel(userId: number, id: number) {
     return this.prisma.$transaction(async (tx) => {
-      const current = await tx.subscription.findFirst({ where: { userId, id }, include: { items: true } });
+      if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
+      const current = await tx.subscription.findFirst({ where: { userId, id }, include: { days: true } });
       if (!current) throw new NotFoundException('Subscription not found');
-      if (current.status === status) return current;
-      if (current.status === SubscriptionStatus.CANCELLED) throw new ConflictException('Subscription is cancelled');
+      if (current.status === SubscriptionStatus.CANCELLED) return tx.subscription.findUniqueOrThrow({ where: { id }, include: detailInclude });
+      if (current.status === SubscriptionStatus.EXPIRED) throw new ConflictException('Subscription is finished');
 
       const now = new Date();
-      const billingDate = status === SubscriptionStatus.ACTIVE && current.nextBillingDate < now
-        ? nextBillingDate(now, current.planType)
-        : current.nextBillingDate;
-        const result = await tx.subscription.updateMany({
-         where: { id, userId, status: current.status },
-        data: {
-         status,
-           nextBillingDate: billingDate,
-         ...(status === SubscriptionStatus.CANCELLED ? { cancelledAt: now, endDate: now } : {}),
-       },
-        });
-      if (!result.count) throw new ConflictException('Subscription changed concurrently');
-      return tx.subscription.findUniqueOrThrow({ where: { id }, include: { items: true } });
+      let refund = new Prisma.Decimal(0);
+      for (const day of current.days) {
+        if (day.status !== SubscriptionDayStatus.SCHEDULED) continue;
+        if (current.status === SubscriptionStatus.ACTIVE && isLocked(day.date, now)) continue;
+        refund = refund.plus(day.heldAmount);
+        await tx.subscriptionDay.update({ where: { id: day.id }, data: { status: SubscriptionDayStatus.CANCELLED, cancelledAt: now, heldAmount: 0 } });
+      }
+      if (refund.gt(0)) {
+        const wallet = await tx.wallet.findUniqueOrThrow({ where: { userId }, select: { id: true } });
+        await tx.wallet.update({ where: { id: wallet.id }, data: { balance: { increment: refund }, heldBalance: { decrement: refund } } });
+        await tx.walletTransaction.create({ data: {
+          walletId: wallet.id, type: TransactionType.REFUND, amount: refund, note: `Subscription #${id} cancelled`,
+        } });
+      }
+      await tx.subscription.update({ where: { id }, data: { status: SubscriptionStatus.CANCELLED, cancelledAt: now, endDate: now } });
+      return tx.subscription.findUniqueOrThrow({ where: { id }, include: detailInclude });
     });
   }
 }

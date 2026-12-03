@@ -4,33 +4,41 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsEnum, IsInt, IsISO8601, IsOption
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SubscriptionLineDto {
-  @IsOptional() @IsInt() @Min(1) @Max(2147483647)
-  @ApiPropertyOptional({ example: 5, description: 'Send either itemId or boxId.' })
-  itemId?: number;
-
-  @IsOptional() @IsInt() @Min(1) @Max(2147483647)
-  @ApiPropertyOptional({ example: 2, description: 'Send either itemId or boxId.' })
-  boxId?: number;
+  @IsInt() @Min(1) @Max(2147483647)
+  @ApiProperty({ example: 5, description: 'Meal item id (category Meals).' })
+  itemId!: number;
 
   @IsInt() @Min(1) @Max(10000)
   @ApiProperty({ example: 1, minimum: 1, maximum: 10000 })
   quantity!: number;
 }
 
+export class SubscriptionDayDto {
+  @IsISO8601({ strict: true })
+  @ApiProperty({ example: '2026-12-10', description: 'ISO 8601 date of the delivery day.' })
+  date!: string;
+
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => SubscriptionLineDto)
+  @ApiProperty({ type: () => [SubscriptionLineDto], minItems: 1, maxItems: 20 })
+  items!: SubscriptionLineDto[];
+}
+
 export class CreateSubscriptionDto {
   @IsEnum(PlanType)
-  @ApiProperty({ enum: PlanType, example: PlanType.MONTHLY })
+  @ApiProperty({ enum: PlanType, example: PlanType.WEEKLY })
   planType!: PlanType;
 
   @IsOptional() @IsInt() @Min(1) @Max(2147483647)
   @ApiPropertyOptional({ example: 1 })
   addressId?: number;
 
-  @IsOptional() @IsISO8601({ strict: true })
-  @ApiPropertyOptional({ example: '2026-12-01', description: 'ISO 8601 date.' })
-  startDate?: string;
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(31) @ValidateNested({ each: true }) @Type(() => SubscriptionDayDto)
+  @ApiProperty({ type: () => [SubscriptionDayDto], minItems: 1, maxItems: 31 })
+  days!: SubscriptionDayDto[];
+}
 
-  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ValidateNested({ each: true }) @Type(() => SubscriptionLineDto)
-  @ApiProperty({ type: () => [SubscriptionLineDto], minItems: 1, maxItems: 100 })
+export class UpdateSubscriptionDayDto {
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => SubscriptionLineDto)
+  @ApiProperty({ type: () => [SubscriptionLineDto], minItems: 1, maxItems: 20 })
   items!: SubscriptionLineDto[];
 }

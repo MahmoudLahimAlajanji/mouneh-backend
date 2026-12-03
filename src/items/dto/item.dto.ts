@@ -12,6 +12,14 @@ export class ItemQueryDto extends CatalogQueryDto {
   @IsIn(itemSort)
   @ApiPropertyOptional({ enum: [...itemSort], default: 'name', example: 'name' })
   sortBy: typeof itemSort[number] = 'name';
+
+  
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? undefined : value === true || value === 'true'))
+  @IsBoolean()
+  @ApiPropertyOptional({ example: true, description: 'Filter by international shipping eligibility.' })
+  isShippable?: boolean;
+  
 }
 
 export class CreateItemDto {
@@ -85,13 +93,19 @@ export class CreateItemDto {
   @IsBoolean()
   @ApiPropertyOptional({ example: false })
   isRechargeable?: boolean;
+
+  
+  @IsOptional()
+  @IsBoolean()
+  @ApiPropertyOptional({ example: false, description: 'ADMIN only: item can be shipped internationally.' })
+  isShippable?: boolean;
 }
 export class UpdateItemDto extends PartialType(OmitType(CreateItemDto, ['grandMotherId'] as const), { skipNullProperties: false }) {}
 
 
 export class CreateItemFormDto extends OmitType(
   CreateItemDto,
-  ['image', 'grandMotherId', 'categoryId', 'stockQuantity', 'isRechargeable'] as const,
+    ['image', 'grandMotherId', 'categoryId', 'stockQuantity', 'isRechargeable', 'isShippable'] as const,
 ) {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(2_147_483_647)
   @ApiPropertyOptional({ example: 3, description: 'ADMIN only: id of the grandma who owns the item.' })
@@ -110,6 +124,13 @@ export class CreateItemFormDto extends OmitType(
   @IsBoolean()
   @ApiPropertyOptional({ example: false })
   isRechargeable?: boolean;
+
+  
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? undefined : value === true || value === 'true'))
+  @IsBoolean()
+  @ApiPropertyOptional({ example: false, description: 'ADMIN only: item can be shipped internationally.' })
+  isShippable?: boolean;
 }
 
 

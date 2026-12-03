@@ -331,6 +331,23 @@ export type EnumSubscriptionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSubscriptionStatusFilter<$PrismaModel>
 }
 
+export type EnumSubscriptionDayStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionDayStatus | Prisma.EnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionDayStatusFilter<$PrismaModel> | $Enums.SubscriptionDayStatus
+}
+
+export type EnumSubscriptionDayStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionDayStatus | Prisma.EnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionDayStatusWithAggregatesFilter<$PrismaModel> | $Enums.SubscriptionDayStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSubscriptionDayStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSubscriptionDayStatusFilter<$PrismaModel>
+}
+
 export type EnumSpecialOrderStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.SpecialOrderStatus | Prisma.EnumSpecialOrderStatusFieldRefInput<$PrismaModel>
   in?: $Enums.SpecialOrderStatus[] | Prisma.ListEnumSpecialOrderStatusFieldRefInput<$PrismaModel>
@@ -795,6 +812,23 @@ export type NestedEnumSubscriptionStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSubscriptionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSubscriptionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSubscriptionDayStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionDayStatus | Prisma.EnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionDayStatusFilter<$PrismaModel> | $Enums.SubscriptionDayStatus
+}
+
+export type NestedEnumSubscriptionDayStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionDayStatus | Prisma.EnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionDayStatus[] | Prisma.ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionDayStatusWithAggregatesFilter<$PrismaModel> | $Enums.SubscriptionDayStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSubscriptionDayStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSubscriptionDayStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumSpecialOrderStatusFilter<$PrismaModel = never> = {

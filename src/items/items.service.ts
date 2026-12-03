@@ -26,9 +26,9 @@ export class ItemsService {
   ) {}
 
   async list(query: ItemQueryDto) {
-  const { page, limit, skip, categoryId, season, grandMotherId, search, sortBy, sortOrder } = query;
+  const { page, limit, skip, categoryId, season, grandMotherId, isShippable, search, sortBy, sortOrder } = query;
   const where: Prisma.ItemWhereInput = {
-    categoryId, season, grandMotherId,
+    categoryId, season, grandMotherId, isShippable,
     name: search ? { contains: search, mode: 'insensitive' } : undefined,
   };
   const [data, total] = await this.prisma.$transaction([
@@ -50,7 +50,24 @@ private async requireActiveGrandma(id: number) {
 }
   image(file: UploadFile) { return { image: uploadUrl(file, 'images') }; }
 
+  // المنتجات القابلة للشحن الدولي مصنفة حسب الفئة
+  shippable() {
+    return this.prisma.category.findMany({
+      where: { items: { some: { isShippable: true } } },
+      select: {
+        id: true, type: true,
+        items: {
+          where: { isShippable: true },
+          orderBy: { name: 'asc' },
+          include: { grandMother: { select: { id: true, fullName: true } } },
+        },
+      },
+      orderBy: { type: 'asc' },
+    });
+  }
+
   async create(user: AuthIdentity, { grandMotherId, ...dto }: CreateItemDto) {
+  if (dto.isShippable !== undefined && user.role !== Role.ADMIN) throw new ForbiddenException('Only an admin can change shipping eligibility.');
   let ownerId = user.userId;
   if (user.role === Role.ADMIN) {
     if (grandMotherId == null) throw new BadRequestException('grandMotherId is required when an admin creates an item.');
@@ -66,12 +83,12 @@ private async requireActiveGrandma(id: number) {
 }
 
 async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
+  if (dto.isShippable !== undefined && user.role !== Role.ADMIN) throw new ForbiddenException('Only an admin can change shipping eligibility.');
   if (dto.image !== undefined) await requireUploadedImage(dto.image);
     const old = dto.image !== undefined
     ? await this.prisma.item.findUnique({ where: { id }, select: { image: true } })
     : null;
   if (dto.price !== undefined) {
-    // السعر يحدّد أوزان توزيع الـ 90% بين الجدّات داخل الصندوق، فلا يُغيَّر أثناء وجود طلبات مفتوحة تحويه
     const open = await this.prisma.orderItem.count({
       where: {
         order: { status: { in: [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] } },

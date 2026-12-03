@@ -31,6 +31,8 @@ export type SubscriptionAvgAggregateOutputType = {
   userId: number | null
   addressId: number | null
   price: runtime.Decimal | null
+  discount: runtime.Decimal | null
+  planFee: runtime.Decimal | null
 }
 
 export type SubscriptionSumAggregateOutputType = {
@@ -38,6 +40,8 @@ export type SubscriptionSumAggregateOutputType = {
   userId: number | null
   addressId: number | null
   price: runtime.Decimal | null
+  discount: runtime.Decimal | null
+  planFee: runtime.Decimal | null
 }
 
 export type SubscriptionMinAggregateOutputType = {
@@ -45,10 +49,11 @@ export type SubscriptionMinAggregateOutputType = {
   userId: number | null
   addressId: number | null
   price: runtime.Decimal | null
+  discount: runtime.Decimal | null
+  planFee: runtime.Decimal | null
   planType: $Enums.PlanType | null
   status: $Enums.SubscriptionStatus | null
   startDate: Date | null
-  nextBillingDate: Date | null
   endDate: Date | null
   cancelledAt: Date | null
 }
@@ -58,10 +63,11 @@ export type SubscriptionMaxAggregateOutputType = {
   userId: number | null
   addressId: number | null
   price: runtime.Decimal | null
+  discount: runtime.Decimal | null
+  planFee: runtime.Decimal | null
   planType: $Enums.PlanType | null
   status: $Enums.SubscriptionStatus | null
   startDate: Date | null
-  nextBillingDate: Date | null
   endDate: Date | null
   cancelledAt: Date | null
 }
@@ -71,10 +77,11 @@ export type SubscriptionCountAggregateOutputType = {
   userId: number
   addressId: number
   price: number
+  discount: number
+  planFee: number
   planType: number
   status: number
   startDate: number
-  nextBillingDate: number
   endDate: number
   cancelledAt: number
   _all: number
@@ -86,6 +93,8 @@ export type SubscriptionAvgAggregateInputType = {
   userId?: true
   addressId?: true
   price?: true
+  discount?: true
+  planFee?: true
 }
 
 export type SubscriptionSumAggregateInputType = {
@@ -93,6 +102,8 @@ export type SubscriptionSumAggregateInputType = {
   userId?: true
   addressId?: true
   price?: true
+  discount?: true
+  planFee?: true
 }
 
 export type SubscriptionMinAggregateInputType = {
@@ -100,10 +111,11 @@ export type SubscriptionMinAggregateInputType = {
   userId?: true
   addressId?: true
   price?: true
+  discount?: true
+  planFee?: true
   planType?: true
   status?: true
   startDate?: true
-  nextBillingDate?: true
   endDate?: true
   cancelledAt?: true
 }
@@ -113,10 +125,11 @@ export type SubscriptionMaxAggregateInputType = {
   userId?: true
   addressId?: true
   price?: true
+  discount?: true
+  planFee?: true
   planType?: true
   status?: true
   startDate?: true
-  nextBillingDate?: true
   endDate?: true
   cancelledAt?: true
 }
@@ -126,10 +139,11 @@ export type SubscriptionCountAggregateInputType = {
   userId?: true
   addressId?: true
   price?: true
+  discount?: true
+  planFee?: true
   planType?: true
   status?: true
   startDate?: true
-  nextBillingDate?: true
   endDate?: true
   cancelledAt?: true
   _all?: true
@@ -226,10 +240,11 @@ export type SubscriptionGroupByOutputType = {
   userId: number
   addressId: number | null
   price: runtime.Decimal
+  discount: runtime.Decimal
+  planFee: runtime.Decimal
   planType: $Enums.PlanType
   status: $Enums.SubscriptionStatus
   startDate: Date
-  nextBillingDate: Date
   endDate: Date | null
   cancelledAt: Date | null
   _count: SubscriptionCountAggregateOutputType | null
@@ -262,15 +277,16 @@ export type SubscriptionWhereInput = {
   userId?: Prisma.IntFilter<"Subscription"> | number
   addressId?: Prisma.IntNullableFilter<"Subscription"> | number | null
   price?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFilter<"Subscription"> | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
-  nextBillingDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   address?: Prisma.XOR<Prisma.AddressNullableScalarRelationFilter, Prisma.AddressWhereInput> | null
-  items?: Prisma.SubscriptionItemListRelationFilter
+  days?: Prisma.SubscriptionDayListRelationFilter
   orders?: Prisma.OrderListRelationFilter
 }
 
@@ -279,15 +295,16 @@ export type SubscriptionOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
   planType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  nextBillingDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   address?: Prisma.AddressOrderByWithRelationInput
-  items?: Prisma.SubscriptionItemOrderByRelationAggregateInput
+  days?: Prisma.SubscriptionDayOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
 }
 
@@ -299,15 +316,16 @@ export type SubscriptionWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntFilter<"Subscription"> | number
   addressId?: Prisma.IntNullableFilter<"Subscription"> | number | null
   price?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFilter<"Subscription"> | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
-  nextBillingDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   address?: Prisma.XOR<Prisma.AddressNullableScalarRelationFilter, Prisma.AddressWhereInput> | null
-  items?: Prisma.SubscriptionItemListRelationFilter
+  days?: Prisma.SubscriptionDayListRelationFilter
   orders?: Prisma.OrderListRelationFilter
 }, "id">
 
@@ -316,10 +334,11 @@ export type SubscriptionOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
   planType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  nextBillingDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SubscriptionCountOrderByAggregateInput
@@ -337,25 +356,27 @@ export type SubscriptionScalarWhereWithAggregatesInput = {
   userId?: Prisma.IntWithAggregatesFilter<"Subscription"> | number
   addressId?: Prisma.IntNullableWithAggregatesFilter<"Subscription"> | number | null
   price?: Prisma.DecimalWithAggregatesFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalWithAggregatesFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalWithAggregatesFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeWithAggregatesFilter<"Subscription"> | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusWithAggregatesFilter<"Subscription"> | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
-  nextBillingDate?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Subscription"> | Date | string | null
 }
 
 export type SubscriptionCreateInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutSubscriptionsInput
   address?: Prisma.AddressCreateNestedOneWithoutSubscriptionsInput
-  items?: Prisma.SubscriptionItemCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayCreateNestedManyWithoutSubscriptionInput
   orders?: Prisma.OrderCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -364,27 +385,29 @@ export type SubscriptionUncheckedCreateInput = {
   userId: number
   addressId?: number | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayUncheckedCreateNestedManyWithoutSubscriptionInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUpdateInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSubscriptionsNestedInput
   address?: Prisma.AddressUpdateOneWithoutSubscriptionsNestedInput
-  items?: Prisma.SubscriptionItemUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUpdateManyWithoutSubscriptionNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -393,13 +416,14 @@ export type SubscriptionUncheckedUpdateInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   addressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUncheckedUpdateManyWithoutSubscriptionNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -408,20 +432,22 @@ export type SubscriptionCreateManyInput = {
   userId: number
   addressId?: number | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
 }
 
 export type SubscriptionUpdateManyMutationInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -431,10 +457,11 @@ export type SubscriptionUncheckedUpdateManyInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   addressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -454,10 +481,11 @@ export type SubscriptionCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
   planType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  nextBillingDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
 }
@@ -467,6 +495,8 @@ export type SubscriptionAvgOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
 }
 
 export type SubscriptionMaxOrderByAggregateInput = {
@@ -474,10 +504,11 @@ export type SubscriptionMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
   planType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  nextBillingDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
 }
@@ -487,10 +518,11 @@ export type SubscriptionMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
   planType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  nextBillingDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
 }
@@ -500,6 +532,8 @@ export type SubscriptionSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   addressId?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  discount?: Prisma.SortOrder
+  planFee?: Prisma.SortOrder
 }
 
 export type SubscriptionScalarRelationFilter = {
@@ -604,18 +638,18 @@ export type EnumSubscriptionStatusFieldUpdateOperationsInput = {
   set?: $Enums.SubscriptionStatus
 }
 
-export type SubscriptionCreateNestedOneWithoutItemsInput = {
-  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutItemsInput, Prisma.SubscriptionUncheckedCreateWithoutItemsInput>
-  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutItemsInput
+export type SubscriptionCreateNestedOneWithoutDaysInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutDaysInput, Prisma.SubscriptionUncheckedCreateWithoutDaysInput>
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutDaysInput
   connect?: Prisma.SubscriptionWhereUniqueInput
 }
 
-export type SubscriptionUpdateOneRequiredWithoutItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutItemsInput, Prisma.SubscriptionUncheckedCreateWithoutItemsInput>
-  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutItemsInput
-  upsert?: Prisma.SubscriptionUpsertWithoutItemsInput
+export type SubscriptionUpdateOneRequiredWithoutDaysNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionCreateWithoutDaysInput, Prisma.SubscriptionUncheckedCreateWithoutDaysInput>
+  connectOrCreate?: Prisma.SubscriptionCreateOrConnectWithoutDaysInput
+  upsert?: Prisma.SubscriptionUpsertWithoutDaysInput
   connect?: Prisma.SubscriptionWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionUpdateToOneWithWhereWithoutItemsInput, Prisma.SubscriptionUpdateWithoutItemsInput>, Prisma.SubscriptionUncheckedUpdateWithoutItemsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionUpdateToOneWithWhereWithoutDaysInput, Prisma.SubscriptionUpdateWithoutDaysInput>, Prisma.SubscriptionUncheckedUpdateWithoutDaysInput>
 }
 
 export type SubscriptionCreateNestedOneWithoutOrdersInput = {
@@ -636,14 +670,15 @@ export type SubscriptionUpdateOneWithoutOrdersNestedInput = {
 
 export type SubscriptionCreateWithoutUserInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
   address?: Prisma.AddressCreateNestedOneWithoutSubscriptionsInput
-  items?: Prisma.SubscriptionItemCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayCreateNestedManyWithoutSubscriptionInput
   orders?: Prisma.OrderCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -651,13 +686,14 @@ export type SubscriptionUncheckedCreateWithoutUserInput = {
   id?: number
   addressId?: number | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayUncheckedCreateNestedManyWithoutSubscriptionInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -695,24 +731,26 @@ export type SubscriptionScalarWhereInput = {
   userId?: Prisma.IntFilter<"Subscription"> | number
   addressId?: Prisma.IntNullableFilter<"Subscription"> | number | null
   price?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFilter<"Subscription"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFilter<"Subscription"> | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
-  nextBillingDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Subscription"> | Date | string | null
 }
 
 export type SubscriptionCreateWithoutAddressInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutSubscriptionsInput
-  items?: Prisma.SubscriptionItemCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayCreateNestedManyWithoutSubscriptionInput
   orders?: Prisma.OrderCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -720,13 +758,14 @@ export type SubscriptionUncheckedCreateWithoutAddressInput = {
   id?: number
   userId: number
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayUncheckedCreateNestedManyWithoutSubscriptionInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
@@ -756,12 +795,13 @@ export type SubscriptionUpdateManyWithWhereWithoutAddressInput = {
   data: Prisma.XOR<Prisma.SubscriptionUpdateManyMutationInput, Prisma.SubscriptionUncheckedUpdateManyWithoutAddressInput>
 }
 
-export type SubscriptionCreateWithoutItemsInput = {
+export type SubscriptionCreateWithoutDaysInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutSubscriptionsInput
@@ -769,42 +809,44 @@ export type SubscriptionCreateWithoutItemsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutSubscriptionInput
 }
 
-export type SubscriptionUncheckedCreateWithoutItemsInput = {
+export type SubscriptionUncheckedCreateWithoutDaysInput = {
   id?: number
   userId: number
   addressId?: number | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
-export type SubscriptionCreateOrConnectWithoutItemsInput = {
+export type SubscriptionCreateOrConnectWithoutDaysInput = {
   where: Prisma.SubscriptionWhereUniqueInput
-  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutItemsInput, Prisma.SubscriptionUncheckedCreateWithoutItemsInput>
+  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutDaysInput, Prisma.SubscriptionUncheckedCreateWithoutDaysInput>
 }
 
-export type SubscriptionUpsertWithoutItemsInput = {
-  update: Prisma.XOR<Prisma.SubscriptionUpdateWithoutItemsInput, Prisma.SubscriptionUncheckedUpdateWithoutItemsInput>
-  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutItemsInput, Prisma.SubscriptionUncheckedCreateWithoutItemsInput>
+export type SubscriptionUpsertWithoutDaysInput = {
+  update: Prisma.XOR<Prisma.SubscriptionUpdateWithoutDaysInput, Prisma.SubscriptionUncheckedUpdateWithoutDaysInput>
+  create: Prisma.XOR<Prisma.SubscriptionCreateWithoutDaysInput, Prisma.SubscriptionUncheckedCreateWithoutDaysInput>
   where?: Prisma.SubscriptionWhereInput
 }
 
-export type SubscriptionUpdateToOneWithWhereWithoutItemsInput = {
+export type SubscriptionUpdateToOneWithWhereWithoutDaysInput = {
   where?: Prisma.SubscriptionWhereInput
-  data: Prisma.XOR<Prisma.SubscriptionUpdateWithoutItemsInput, Prisma.SubscriptionUncheckedUpdateWithoutItemsInput>
+  data: Prisma.XOR<Prisma.SubscriptionUpdateWithoutDaysInput, Prisma.SubscriptionUncheckedUpdateWithoutDaysInput>
 }
 
-export type SubscriptionUpdateWithoutItemsInput = {
+export type SubscriptionUpdateWithoutDaysInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSubscriptionsNestedInput
@@ -812,15 +854,16 @@ export type SubscriptionUpdateWithoutItemsInput = {
   orders?: Prisma.OrderUpdateManyWithoutSubscriptionNestedInput
 }
 
-export type SubscriptionUncheckedUpdateWithoutItemsInput = {
+export type SubscriptionUncheckedUpdateWithoutDaysInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   addressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSubscriptionNestedInput
@@ -828,15 +871,16 @@ export type SubscriptionUncheckedUpdateWithoutItemsInput = {
 
 export type SubscriptionCreateWithoutOrdersInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutSubscriptionsInput
   address?: Prisma.AddressCreateNestedOneWithoutSubscriptionsInput
-  items?: Prisma.SubscriptionItemCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionUncheckedCreateWithoutOrdersInput = {
@@ -844,13 +888,14 @@ export type SubscriptionUncheckedCreateWithoutOrdersInput = {
   userId: number
   addressId?: number | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedCreateNestedManyWithoutSubscriptionInput
+  days?: Prisma.SubscriptionDayUncheckedCreateNestedManyWithoutSubscriptionInput
 }
 
 export type SubscriptionCreateOrConnectWithoutOrdersInput = {
@@ -871,15 +916,16 @@ export type SubscriptionUpdateToOneWithWhereWithoutOrdersInput = {
 
 export type SubscriptionUpdateWithoutOrdersInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSubscriptionsNestedInput
   address?: Prisma.AddressUpdateOneWithoutSubscriptionsNestedInput
-  items?: Prisma.SubscriptionItemUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionUncheckedUpdateWithoutOrdersInput = {
@@ -887,37 +933,40 @@ export type SubscriptionUncheckedUpdateWithoutOrdersInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   addressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
 export type SubscriptionCreateManyUserInput = {
   id?: number
   addressId?: number | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
 }
 
 export type SubscriptionUpdateWithoutUserInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   address?: Prisma.AddressUpdateOneWithoutSubscriptionsNestedInput
-  items?: Prisma.SubscriptionItemUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUpdateManyWithoutSubscriptionNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -925,13 +974,14 @@ export type SubscriptionUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   addressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUncheckedUpdateManyWithoutSubscriptionNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -939,10 +989,11 @@ export type SubscriptionUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   addressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -951,24 +1002,26 @@ export type SubscriptionCreateManyAddressInput = {
   id?: number
   userId: number
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   planType: $Enums.PlanType
   status?: $Enums.SubscriptionStatus
   startDate: Date | string
-  nextBillingDate: Date | string
   endDate?: Date | string | null
   cancelledAt?: Date | string | null
 }
 
 export type SubscriptionUpdateWithoutAddressInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSubscriptionsNestedInput
-  items?: Prisma.SubscriptionItemUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUpdateManyWithoutSubscriptionNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -976,13 +1029,14 @@ export type SubscriptionUncheckedUpdateWithoutAddressInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  items?: Prisma.SubscriptionItemUncheckedUpdateManyWithoutSubscriptionNestedInput
+  days?: Prisma.SubscriptionDayUncheckedUpdateManyWithoutSubscriptionNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSubscriptionNestedInput
 }
 
@@ -990,10 +1044,11 @@ export type SubscriptionUncheckedUpdateManyWithoutAddressInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  planFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   planType?: Prisma.EnumPlanTypeFieldUpdateOperationsInput | $Enums.PlanType
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nextBillingDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -1004,12 +1059,12 @@ export type SubscriptionUncheckedUpdateManyWithoutAddressInput = {
  */
 
 export type SubscriptionCountOutputType = {
-  items: number
+  days: number
   orders: number
 }
 
 export type SubscriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  items?: boolean | SubscriptionCountOutputTypeCountItemsArgs
+  days?: boolean | SubscriptionCountOutputTypeCountDaysArgs
   orders?: boolean | SubscriptionCountOutputTypeCountOrdersArgs
 }
 
@@ -1026,8 +1081,8 @@ export type SubscriptionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
 /**
  * SubscriptionCountOutputType without action
  */
-export type SubscriptionCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SubscriptionItemWhereInput
+export type SubscriptionCountOutputTypeCountDaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionDayWhereInput
 }
 
 /**
@@ -1043,15 +1098,16 @@ export type SubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   userId?: boolean
   addressId?: boolean
   price?: boolean
+  discount?: boolean
+  planFee?: boolean
   planType?: boolean
   status?: boolean
   startDate?: boolean
-  nextBillingDate?: boolean
   endDate?: boolean
   cancelledAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   address?: boolean | Prisma.Subscription$addressArgs<ExtArgs>
-  items?: boolean | Prisma.Subscription$itemsArgs<ExtArgs>
+  days?: boolean | Prisma.Subscription$daysArgs<ExtArgs>
   orders?: boolean | Prisma.Subscription$ordersArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscription"]>
@@ -1061,10 +1117,11 @@ export type SubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   addressId?: boolean
   price?: boolean
+  discount?: boolean
+  planFee?: boolean
   planType?: boolean
   status?: boolean
   startDate?: boolean
-  nextBillingDate?: boolean
   endDate?: boolean
   cancelledAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1076,10 +1133,11 @@ export type SubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   addressId?: boolean
   price?: boolean
+  discount?: boolean
+  planFee?: boolean
   planType?: boolean
   status?: boolean
   startDate?: boolean
-  nextBillingDate?: boolean
   endDate?: boolean
   cancelledAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1091,19 +1149,20 @@ export type SubscriptionSelectScalar = {
   userId?: boolean
   addressId?: boolean
   price?: boolean
+  discount?: boolean
+  planFee?: boolean
   planType?: boolean
   status?: boolean
   startDate?: boolean
-  nextBillingDate?: boolean
   endDate?: boolean
   cancelledAt?: boolean
 }
 
-export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "addressId" | "price" | "planType" | "status" | "startDate" | "nextBillingDate" | "endDate" | "cancelledAt", ExtArgs["result"]["subscription"]>
+export type SubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "addressId" | "price" | "discount" | "planFee" | "planType" | "status" | "startDate" | "endDate" | "cancelledAt", ExtArgs["result"]["subscription"]>
 export type SubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   address?: boolean | Prisma.Subscription$addressArgs<ExtArgs>
-  items?: boolean | Prisma.Subscription$itemsArgs<ExtArgs>
+  days?: boolean | Prisma.Subscription$daysArgs<ExtArgs>
   orders?: boolean | Prisma.Subscription$ordersArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1121,7 +1180,7 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     address: Prisma.$AddressPayload<ExtArgs> | null
-    items: Prisma.$SubscriptionItemPayload<ExtArgs>[]
+    days: Prisma.$SubscriptionDayPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1129,10 +1188,11 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     userId: number
     addressId: number | null
     price: runtime.Decimal
+    discount: runtime.Decimal
+    planFee: runtime.Decimal
     planType: $Enums.PlanType
     status: $Enums.SubscriptionStatus
     startDate: Date
-    nextBillingDate: Date
     endDate: Date | null
     cancelledAt: Date | null
   }, ExtArgs["result"]["subscription"]>
@@ -1531,7 +1591,7 @@ export interface Prisma__SubscriptionClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   address<T extends Prisma.Subscription$addressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$addressArgs<ExtArgs>>): Prisma.Prisma__AddressClient<runtime.Types.Result.GetResult<Prisma.$AddressPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  items<T extends Prisma.Subscription$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  days<T extends Prisma.Subscription$daysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$daysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Subscription$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subscription$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1566,10 +1626,11 @@ export interface SubscriptionFieldRefs {
   readonly userId: Prisma.FieldRef<"Subscription", 'Int'>
   readonly addressId: Prisma.FieldRef<"Subscription", 'Int'>
   readonly price: Prisma.FieldRef<"Subscription", 'Decimal'>
+  readonly discount: Prisma.FieldRef<"Subscription", 'Decimal'>
+  readonly planFee: Prisma.FieldRef<"Subscription", 'Decimal'>
   readonly planType: Prisma.FieldRef<"Subscription", 'PlanType'>
   readonly status: Prisma.FieldRef<"Subscription", 'SubscriptionStatus'>
   readonly startDate: Prisma.FieldRef<"Subscription", 'DateTime'>
-  readonly nextBillingDate: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"Subscription", 'DateTime'>
 }
@@ -1992,27 +2053,27 @@ export type Subscription$addressArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
- * Subscription.items
+ * Subscription.days
  */
-export type Subscription$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Subscription$daysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the SubscriptionItem
+   * Select specific fields to fetch from the SubscriptionDay
    */
-  select?: Prisma.SubscriptionItemSelect<ExtArgs> | null
+  select?: Prisma.SubscriptionDaySelect<ExtArgs> | null
   /**
-   * Omit specific fields from the SubscriptionItem
+   * Omit specific fields from the SubscriptionDay
    */
-  omit?: Prisma.SubscriptionItemOmit<ExtArgs> | null
+  omit?: Prisma.SubscriptionDayOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.SubscriptionItemInclude<ExtArgs> | null
-  where?: Prisma.SubscriptionItemWhereInput
-  orderBy?: Prisma.SubscriptionItemOrderByWithRelationInput | Prisma.SubscriptionItemOrderByWithRelationInput[]
-  cursor?: Prisma.SubscriptionItemWhereUniqueInput
+  include?: Prisma.SubscriptionDayInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionDayWhereInput
+  orderBy?: Prisma.SubscriptionDayOrderByWithRelationInput | Prisma.SubscriptionDayOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionDayWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.SubscriptionItemScalarFieldEnum | Prisma.SubscriptionItemScalarFieldEnum[]
+  distinct?: Prisma.SubscriptionDayScalarFieldEnum | Prisma.SubscriptionDayScalarFieldEnum[]
 }
 
 /**

@@ -24,6 +24,13 @@ export class ItemsController {
   @ApiResponse({ status: 400, description: 'Validation failed.' })
   list(@Query() query: ItemQueryDto) { return this.items.list(query); }
 
+  
+  @Get('shippable')
+  @Public()
+  @ApiOperation({ summary: 'List internationally shippable items grouped by category', description: 'Public - no token required.' })
+  @ApiResponse({ status: 200, description: 'Categories with their shippable items.' })
+  shippable() { return this.items.shippable(); }
+  
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Get an item by id', description: 'Public - no token required.' })

@@ -410,7 +410,8 @@ export const ModelName = {
   BoxItem: 'BoxItem',
   GrandmaOfMonth: 'GrandmaOfMonth',
   Subscription: 'Subscription',
-  SubscriptionItem: 'SubscriptionItem',
+  SubscriptionDay: 'SubscriptionDay',
+  SubscriptionDayItem: 'SubscriptionDayItem',
   SpecialOrderRequest: 'SpecialOrderRequest',
   Order: 'Order',
   OrderItem: 'OrderItem',
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "profile" | "address" | "wallet" | "walletTransaction" | "category" | "item" | "voiceMessage" | "box" | "boxItem" | "grandmaOfMonth" | "subscription" | "subscriptionItem" | "specialOrderRequest" | "order" | "orderItem" | "specialOrderItem" | "giftOption" | "payment" | "delivery"
+    modelProps: "user" | "session" | "profile" | "address" | "wallet" | "walletTransaction" | "category" | "item" | "voiceMessage" | "box" | "boxItem" | "grandmaOfMonth" | "subscription" | "subscriptionDay" | "subscriptionDayItem" | "specialOrderRequest" | "order" | "orderItem" | "specialOrderItem" | "giftOption" | "payment" | "delivery"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1399,77 +1400,151 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    SubscriptionItem: {
-      payload: Prisma.$SubscriptionItemPayload<ExtArgs>
-      fields: Prisma.SubscriptionItemFieldRefs
+    SubscriptionDay: {
+      payload: Prisma.$SubscriptionDayPayload<ExtArgs>
+      fields: Prisma.SubscriptionDayFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.SubscriptionItemFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload> | null
+          args: Prisma.SubscriptionDayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.SubscriptionItemFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>
+          args: Prisma.SubscriptionDayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>
         }
         findFirst: {
-          args: Prisma.SubscriptionItemFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload> | null
+          args: Prisma.SubscriptionDayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.SubscriptionItemFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>
+          args: Prisma.SubscriptionDayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>
         }
         findMany: {
-          args: Prisma.SubscriptionItemFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>[]
+          args: Prisma.SubscriptionDayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>[]
         }
         create: {
-          args: Prisma.SubscriptionItemCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>
+          args: Prisma.SubscriptionDayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>
         }
         createMany: {
-          args: Prisma.SubscriptionItemCreateManyArgs<ExtArgs>
+          args: Prisma.SubscriptionDayCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.SubscriptionItemCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>[]
+          args: Prisma.SubscriptionDayCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>[]
         }
         delete: {
-          args: Prisma.SubscriptionItemDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>
+          args: Prisma.SubscriptionDayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>
         }
         update: {
-          args: Prisma.SubscriptionItemUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>
+          args: Prisma.SubscriptionDayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>
         }
         deleteMany: {
-          args: Prisma.SubscriptionItemDeleteManyArgs<ExtArgs>
+          args: Prisma.SubscriptionDayDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.SubscriptionItemUpdateManyArgs<ExtArgs>
+          args: Prisma.SubscriptionDayUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.SubscriptionItemUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>[]
+          args: Prisma.SubscriptionDayUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>[]
         }
         upsert: {
-          args: Prisma.SubscriptionItemUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionItemPayload>
+          args: Prisma.SubscriptionDayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayPayload>
         }
         aggregate: {
-          args: Prisma.SubscriptionItemAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateSubscriptionItem>
+          args: Prisma.SubscriptionDayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSubscriptionDay>
         }
         groupBy: {
-          args: Prisma.SubscriptionItemGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.SubscriptionItemGroupByOutputType>[]
+          args: Prisma.SubscriptionDayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubscriptionDayGroupByOutputType>[]
         }
         count: {
-          args: Prisma.SubscriptionItemCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.SubscriptionItemCountAggregateOutputType> | number
+          args: Prisma.SubscriptionDayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubscriptionDayCountAggregateOutputType> | number
+        }
+      }
+    }
+    SubscriptionDayItem: {
+      payload: Prisma.$SubscriptionDayItemPayload<ExtArgs>
+      fields: Prisma.SubscriptionDayItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SubscriptionDayItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SubscriptionDayItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>
+        }
+        findFirst: {
+          args: Prisma.SubscriptionDayItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SubscriptionDayItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>
+        }
+        findMany: {
+          args: Prisma.SubscriptionDayItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>[]
+        }
+        create: {
+          args: Prisma.SubscriptionDayItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>
+        }
+        createMany: {
+          args: Prisma.SubscriptionDayItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SubscriptionDayItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>[]
+        }
+        delete: {
+          args: Prisma.SubscriptionDayItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>
+        }
+        update: {
+          args: Prisma.SubscriptionDayItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.SubscriptionDayItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SubscriptionDayItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SubscriptionDayItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.SubscriptionDayItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionDayItemPayload>
+        }
+        aggregate: {
+          args: Prisma.SubscriptionDayItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSubscriptionDayItem>
+        }
+        groupBy: {
+          args: Prisma.SubscriptionDayItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubscriptionDayItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SubscriptionDayItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubscriptionDayItemCountAggregateOutputType> | number
         }
       }
     }
@@ -2130,7 +2205,8 @@ export const ItemScalarFieldEnum = {
   stockQuantity: 'stockQuantity',
   story: 'story',
   recipe: 'recipe',
-  isRechargeable: 'isRechargeable'
+  isRechargeable: 'isRechargeable',
+  isShippable: 'isShippable'
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
@@ -2192,10 +2268,11 @@ export const SubscriptionScalarFieldEnum = {
   userId: 'userId',
   addressId: 'addressId',
   price: 'price',
+  discount: 'discount',
+  planFee: 'planFee',
   planType: 'planType',
   status: 'status',
   startDate: 'startDate',
-  nextBillingDate: 'nextBillingDate',
   endDate: 'endDate',
   cancelledAt: 'cancelledAt'
 } as const
@@ -2203,16 +2280,28 @@ export const SubscriptionScalarFieldEnum = {
 export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
 
 
-export const SubscriptionItemScalarFieldEnum = {
+export const SubscriptionDayScalarFieldEnum = {
   id: 'id',
   subscriptionId: 'subscriptionId',
+  date: 'date',
+  status: 'status',
+  heldAmount: 'heldAmount',
+  cancelledAt: 'cancelledAt',
+  settledAt: 'settledAt'
+} as const
+
+export type SubscriptionDayScalarFieldEnum = (typeof SubscriptionDayScalarFieldEnum)[keyof typeof SubscriptionDayScalarFieldEnum]
+
+
+export const SubscriptionDayItemScalarFieldEnum = {
+  id: 'id',
+  dayId: 'dayId',
   itemId: 'itemId',
-  boxId: 'boxId',
   quantity: 'quantity',
   price: 'price'
 } as const
 
-export type SubscriptionItemScalarFieldEnum = (typeof SubscriptionItemScalarFieldEnum)[keyof typeof SubscriptionItemScalarFieldEnum]
+export type SubscriptionDayItemScalarFieldEnum = (typeof SubscriptionDayItemScalarFieldEnum)[keyof typeof SubscriptionDayItemScalarFieldEnum]
 
 
 export const SpecialOrderRequestScalarFieldEnum = {
@@ -2500,6 +2589,20 @@ export type EnumSubscriptionStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'SubscriptionStatus[]'
  */
 export type ListEnumSubscriptionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubscriptionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SubscriptionDayStatus'
+ */
+export type EnumSubscriptionDayStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubscriptionDayStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SubscriptionDayStatus[]'
+ */
+export type ListEnumSubscriptionDayStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubscriptionDayStatus[]'>
     
 
 
@@ -2792,7 +2895,8 @@ export type GlobalOmitConfig = {
   boxItem?: Prisma.BoxItemOmit
   grandmaOfMonth?: Prisma.GrandmaOfMonthOmit
   subscription?: Prisma.SubscriptionOmit
-  subscriptionItem?: Prisma.SubscriptionItemOmit
+  subscriptionDay?: Prisma.SubscriptionDayOmit
+  subscriptionDayItem?: Prisma.SubscriptionDayItemOmit
   specialOrderRequest?: Prisma.SpecialOrderRequestOmit
   order?: Prisma.OrderOmit
   orderItem?: Prisma.OrderItemOmit

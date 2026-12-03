@@ -18,7 +18,6 @@ import {
   Prisma,
   Role,
   SpecialOrderStatus,
-  SubscriptionStatus,
   TransactionType,
 } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
@@ -42,6 +41,7 @@ type InventoryLine = Pick<PricedLine, 'boxId' | 'quantity' | 'components'>;
 const maxOrderTotal = '99999999.99'; // Order.total / Payment.amount = Decimal(10,2)
 const maxWalletMoney = '9999999999.99'; // Wallet.balance / heldBalance = Decimal(12,2)
 const MAX_OPEN_UNPAID_ORDERS = 10;
+const CART_DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); // خصم 10% على الطلبات الخاصة والاشتراك (الطلب العادي بدون خصم)
 
 const orderSelect = {
   id: true,
@@ -145,8 +145,17 @@ export class OrdersService {
           select: { email: true, fullName: true, phone: true },
         });
         const sources = await this.resolveSources(tx, userId, dto);
-        const lines = await this.priceSources(tx, sources);
+        const lines = await this.priceSources(
+          tx, sources, true, dto.orderType !== OrderType.NORMAL ? CART_DISCOUNT_FACTOR : undefined,
+        );
         const delivery = await this.resolveDelivery(tx, userId, customer, dto, lines);
+
+           if (delivery.method === DeliveryMethod.INTERNATIONAL) {
+          const itemIds = [...new Set(lines.flatMap((line) => line.components.map((c) => c.itemId)))];
+          const blocked = await tx.item.count({ where: { id: { in: itemIds }, isShippable: false } });
+          if (blocked) throw new ConflictException('One or more items cannot be shipped internationally.');
+        }
+
         const total = sumMoney(lines.map((line) => line.total)).plus(delivery.shippingCost);
         if (total.gt(maxOrderTotal)) throw new BadRequestException('The order total exceeds the supported amount.');
         await this.changeInventory(tx, lines, 'reserve');
@@ -323,6 +332,54 @@ export class OrdersService {
     return result.order;
   }
 
+    /** من فوترة الاشتراك، داخل نفس المعاملة: يحوّل المحجوز ليوم الاشتراك إلى طلب SUBSCRIPTION مدفوع بالمحفظة. */
+  async createSubscriptionOrder(
+    tx: Prisma.TransactionClient,
+    sub: { id: number; userId: number; addressId: number | null },
+    day: { id: number; heldAmount: Prisma.Decimal; items: { itemId: number; quantity: number; price: Prisma.Decimal }[] },
+  ) {
+    const customer = await tx.user.findUniqueOrThrow({
+      where: { id: sub.userId }, select: { email: true, fullName: true, phone: true },
+    });
+    const lines = await this.priceSources(
+      tx,
+      day.items.map((i) => ({ itemId: i.itemId, quantity: i.quantity, unitPrice: i.price })),
+      true,
+      CART_DISCOUNT_FACTOR,
+    );
+    const total = sumMoney(lines.map((l) => l.total));
+    if (!total.equals(day.heldAmount)) {
+      throw new ConflictException('The held amount does not match the day total.');
+    }
+    const resolved = await this.resolveDelivery(tx, sub.userId, customer, {
+      addressId: sub.addressId ?? undefined,
+      delivery: sub.addressId ? undefined : { pickup: true },
+    }, lines);
+    const delivery = { ...resolved, shippingCost: new Prisma.Decimal(0) }; 
+    await this.changeInventory(tx, lines, 'reserve');
+    return tx.order.create({
+      data: {
+        userId: sub.userId,
+        addressId: sub.addressId ?? undefined,
+        subscriptionId: sub.id,
+        orderType: OrderType.SUBSCRIPTION,
+        status: OrderStatus.PAID,
+        total,
+        idempotencyKey: `sub-${sub.id}-day-${day.id}`, 
+        requestHash: 'subscription-day',
+        items: { create: lines.map(({ components: _c, ...line }) => line) },
+        payment: {
+          create: {
+            method: PaymentMethod.WALLET, amount: total, currency: 'USD',
+            status: PaymentStatus.PAID, paidAt: new Date(),
+          },
+        },
+        delivery: { create: delivery },
+      },
+      select: { id: true },
+    });
+  }
+
   async cancel(identity: AuthIdentity, id: number) {
     const result = await this.transact(async (tx) => {
       const order = await tx.order.findFirst({
@@ -367,14 +424,23 @@ export class OrdersService {
     return result.order;
   }
 
-  /** يلغي طلبات البطاقة غير المدفوعة بعد المهلة ويحرّر المخزون المحجوز (تستدعيها OrdersExpiryService). */
-  async expireUnpaidCardOrders(ttlMinutes = 30): Promise<number> {
-    const cutoff = new Date(Date.now() - ttlMinutes * 60_000);
+    
+  async expireUnpaidOrders(cardTtlMinutes = 30, codTtlHours = 48): Promise<number> {
+    const cardCutoff = new Date(Date.now() - cardTtlMinutes * 60_000);
+    const codCutoff = new Date(Date.now() - codTtlHours * 3_600_000);
     const stale = await this.prisma.order.findMany({
       where: {
         status: OrderStatus.PENDING,
-        createdAt: { lt: cutoff },
-        payment: { is: { method: PaymentMethod.CARD, status: PaymentStatus.PENDING } },
+        OR: [
+          {
+            createdAt: { lt: cardCutoff },
+            payment: { is: { method: PaymentMethod.CARD, status: PaymentStatus.PENDING } },
+          },
+          {
+            createdAt: { lt: codCutoff },
+            payment: { is: { method: PaymentMethod.CASH_ON_DELIVERY, status: PaymentStatus.PENDING } },
+          },
+        ],
       },
       select: { id: true, userId: true },
       orderBy: { id: 'asc' },
@@ -384,7 +450,6 @@ export class OrdersService {
       try {
         await this.cancel({ userId: order.userId, role: Role.CUSTOMER, sessionId: 0 }, order.id);
       } catch {
-        // الطلب تغيّرت حالته بالتزامن؛ التشغيل التالي يعيد التقييم
       }
     }
     return stale.length;
@@ -506,23 +571,16 @@ export class OrdersService {
       }));
     }
     if (dto.subscriptionId) {
-      const subscription = await tx.subscription.findFirst({
-        where: { id: dto.subscriptionId, userId }, include: { items: { orderBy: { id: 'asc' } } },
-      });
-      if (!subscription) throw new NotFoundException('Subscription not found.');
-      if (subscription.status !== SubscriptionStatus.ACTIVE || subscription.items.length === 0) {
-        throw new ConflictException('An active subscription with items is required.');
-      }
-      return subscription.items.map((line) => ({
-        itemId: line.itemId ?? undefined, boxId: line.boxId ?? undefined, quantity: line.quantity, unitPrice: line.price,
-      }));
+      throw new ConflictException('Subscription days are paid from the wallet when the subscription is confirmed.');
     }
     return (dto.items ?? []).map((line) => ({
       itemId: line.itemId ?? undefined, boxId: line.boxId ?? undefined, quantity: line.quantity,
     }));
   }
 
-  private async priceSources(tx: Prisma.TransactionClient, sources: LineSource[], strict = true): Promise<PricedLine[]> {
+  private async priceSources(
+    tx: Prisma.TransactionClient, sources: LineSource[], strict = true, discount?: Prisma.Decimal,
+  ): Promise<PricedLine[]> {
     const itemIds = sources.flatMap((source) => source.itemId ? [source.itemId] : []);
     const boxIds = sources.flatMap((source) => source.boxId ? [source.boxId] : []);
     const items = await tx.item.findMany({ where: { id: { in: itemIds } } });
@@ -540,12 +598,16 @@ export class OrdersService {
       }
     }
 
+    const unit = (price: Prisma.Decimal) => discount
+      ? price.times(discount).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+      : price;
+
     return sources.map((source) => {
       const { quantity } = source;
       if (source.itemId) {
         const item = items.find((entry) => entry.id === source.itemId);
         if (!item) throw new NotFoundException('Item not found.');
-        return priceLine({ itemId: item.id, itemName: item.name, unitPrice: source.unitPrice ?? item.price, quantity }, [{
+        return priceLine({ itemId: item.id, itemName: item.name, unitPrice: unit(source.unitPrice ?? item.price), quantity }, [{
           itemId: item.id, grandMotherId: item.grandMotherId, quantity,
           isColdChain: false, weight: item.price.times(quantity),
         }]);
@@ -555,7 +617,7 @@ export class OrdersService {
       if (!box) throw new NotFoundException('Box not found.');
       const components = boxItems.filter((row) => row.boxId === box.id);
       if ((strict && !box.isAvailable) || !components.length) throw new ConflictException('Box is not available for ordering.');
-      return priceLine({ boxId: box.id, itemName: box.name, unitPrice: source.unitPrice ?? box.totalPrice, quantity },
+      return priceLine({ boxId: box.id, itemName: box.name, unitPrice: unit(source.unitPrice ?? box.totalPrice), quantity },
         components.map(({ item, quantity: packedQuantity }) => ({
           itemId: item.id, grandMotherId: item.grandMotherId,
           quantity: packedQuantity * quantity, isColdChain: false,
@@ -568,7 +630,7 @@ export class OrdersService {
     tx: Prisma.TransactionClient,
     userId: number,
     customer: { fullName: string; phone: string | null },
-    dto: CreateOrderDto,
+    dto: Pick<CreateOrderDto, 'addressId' | 'delivery' | 'giftOption'>,
     lines: PricedLine[],
   ) {
     const address = dto.addressId ? await tx.address.findFirst({ where: { id: dto.addressId, userId } }) : null;
@@ -725,7 +787,7 @@ export class OrdersService {
   }
 
   // إشعار لكل جدّة عندها منتج (مباشر أو داخل صندوق) في الطلب
-  private async notifyMakers(orderId: number): Promise<void> {
+    async notifyMakers(orderId: number): Promise<void> {
     try {
       const rows = await this.prisma.orderItem.findMany({
         where: { orderId },

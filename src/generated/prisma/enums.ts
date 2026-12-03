@@ -122,14 +122,14 @@ export type Season = (typeof Season)[keyof typeof Season]
 
 export const PlanType = {
   WEEKLY: 'WEEKLY',
-  MONTHLY: 'MONTHLY',
-  QUARTERLY: 'QUARTERLY'
+  MONTHLY: 'MONTHLY'
 } as const
 
 export type PlanType = (typeof PlanType)[keyof typeof PlanType]
 
 
 export const SubscriptionStatus = {
+  PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   PAUSED: 'PAUSED',
   CANCELLED: 'CANCELLED',
@@ -137,6 +137,15 @@ export const SubscriptionStatus = {
 } as const
 
 export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
+export const SubscriptionDayStatus = {
+  SCHEDULED: 'SCHEDULED',
+  CANCELLED: 'CANCELLED',
+  SETTLED: 'SETTLED'
+} as const
+
+export type SubscriptionDayStatus = (typeof SubscriptionDayStatus)[keyof typeof SubscriptionDayStatus]
 
 
 export const SpecialOrderStatus = {

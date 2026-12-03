@@ -89,14 +89,20 @@ enum Season {
 enum PlanType {
   WEEKLY
   MONTHLY
-  QUARTERLY
 }
 
 enum SubscriptionStatus {
+  PENDING
   ACTIVE
   PAUSED
   CANCELLED
   EXPIRED
+}
+
+enum SubscriptionDayStatus {
+  SCHEDULED
+  CANCELLED
+  SETTLED
 }
 
 enum SpecialOrderStatus {
@@ -231,13 +237,14 @@ model Item {
   story         String?
   recipe        String?
   isRechargeable Boolean @default(false)
+  isShippable    Boolean @default(false)
 
-  grandMother       User               @relation(fields: [grandMotherId], references: [id])
-  category          Category           @relation(fields: [categoryId], references: [id])
-  boxItems          BoxItem[]
-  orderItems        OrderItem[]
-  specialOrderItems SpecialOrderItem[]
-  subscriptionItems SubscriptionItem[]
+  grandMother          User                  @relation(fields: [grandMotherId], references: [id])
+  category             Category              @relation(fields: [categoryId], references: [id])
+  boxItems             BoxItem[]
+  orderItems           OrderItem[]
+  specialOrderItems    SpecialOrderItem[]
+  subscriptionDayItems SubscriptionDayItem[]
 
   @@index([grandMotherId])
   @@index([categoryId])
@@ -273,7 +280,6 @@ model Box {
   boxItems          BoxItem[]
   orderItems        OrderItem[]
   specialOrderItems SpecialOrderItem[]
-  subscriptionItems SubscriptionItem[]
   grandmaOfMonths   GrandmaOfMonth[]
 
   @@index([voiceMessageId])
@@ -308,40 +314,55 @@ model GrandmaOfMonth {
 }
 
 model Subscription {
-  id              Int                @id @default(autoincrement())
-  userId          Int
-  addressId       Int?
-  price           Decimal            @db.Decimal(10, 2)
-  planType        PlanType
-  status          SubscriptionStatus @default(ACTIVE)
-  startDate       DateTime           @db.Date
-  nextBillingDate DateTime           @db.Date
-  endDate         DateTime?          @db.Date
-  cancelledAt     DateTime?
+  id          Int                @id @default(autoincrement())
+  userId      Int
+  addressId   Int?
+  price       Decimal            @db.Decimal(10, 2)
+  discount    Decimal            @default(0) @db.Decimal(10, 2)
+  planFee     Decimal            @default(0) @db.Decimal(10, 2)
+  planType    PlanType
+  status      SubscriptionStatus @default(PENDING)
+  startDate   DateTime           @db.Date
+  endDate     DateTime?          @db.Date
+  cancelledAt DateTime?
 
-  user    User               @relation(fields: [userId], references: [id])
-  address Address?           @relation(fields: [addressId], references: [id], onDelete: SetNull)
-  items   SubscriptionItem[]
+  user    User              @relation(fields: [userId], references: [id])
+  address Address?          @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  days    SubscriptionDay[]
   orders  Order[]
 
   @@index([userId])
-  @@index([status, nextBillingDate])
+  @@index([status])
 }
 
-model SubscriptionItem {
-  id             Int     @id @default(autoincrement())
+model SubscriptionDay {
+  id             Int                   @id @default(autoincrement())
   subscriptionId Int
-  itemId         Int?
-  boxId          Int?
-  quantity       Int     @default(1)
-  price          Decimal @db.Decimal(10, 2)
+  date           DateTime              @db.Date
+  status         SubscriptionDayStatus @default(SCHEDULED)
+  heldAmount     Decimal               @default(0) @db.Decimal(12, 2)
+  cancelledAt    DateTime?
+  settledAt      DateTime?
 
-  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
-  item         Item?        @relation(fields: [itemId], references: [id], onDelete: Restrict)
-  box          Box?         @relation(fields: [boxId], references: [id], onDelete: Restrict)
+  subscription Subscription          @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  items        SubscriptionDayItem[]
 
-  @@index([subscriptionId])
-  
+  @@unique([subscriptionId, date])
+  @@index([status, date])
+}
+
+model SubscriptionDayItem {
+  id       Int     @id @default(autoincrement())
+  dayId    Int
+  itemId   Int
+  quantity Int
+  price    Decimal @db.Decimal(10, 2)
+
+  day  SubscriptionDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  item Item            @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([dayId, itemId])
+  @@index([dayId])
 }
 
 

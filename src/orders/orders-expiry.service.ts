@@ -22,7 +22,7 @@ export class OrdersExpiryService implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      await this.orders.expireUnpaidCardOrders();
+      await this.orders.expireUnpaidOrders();
     } catch {
       this.logger.warn('Unpaid card order expiry failed');
     } finally {
