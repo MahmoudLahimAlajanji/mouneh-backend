@@ -50,7 +50,6 @@ export type ItemMinAggregateOutputType = {
   description: string | null
   image: string | null
   price: runtime.Decimal | null
-  size: $Enums.Size | null
   season: $Enums.Season | null
   stockQuantity: number | null
   story: string | null
@@ -67,7 +66,6 @@ export type ItemMaxAggregateOutputType = {
   description: string | null
   image: string | null
   price: runtime.Decimal | null
-  size: $Enums.Size | null
   season: $Enums.Season | null
   stockQuantity: number | null
   story: string | null
@@ -84,7 +82,6 @@ export type ItemCountAggregateOutputType = {
   description: number
   image: number
   price: number
-  size: number
   season: number
   stockQuantity: number
   story: number
@@ -119,7 +116,6 @@ export type ItemMinAggregateInputType = {
   description?: true
   image?: true
   price?: true
-  size?: true
   season?: true
   stockQuantity?: true
   story?: true
@@ -136,7 +132,6 @@ export type ItemMaxAggregateInputType = {
   description?: true
   image?: true
   price?: true
-  size?: true
   season?: true
   stockQuantity?: true
   story?: true
@@ -153,7 +148,6 @@ export type ItemCountAggregateInputType = {
   description?: true
   image?: true
   price?: true
-  size?: true
   season?: true
   stockQuantity?: true
   story?: true
@@ -257,7 +251,6 @@ export type ItemGroupByOutputType = {
   description: string
   image: string
   price: runtime.Decimal
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity: number
   story: string | null
@@ -297,7 +290,6 @@ export type ItemWhereInput = {
   description?: Prisma.StringFilter<"Item"> | string
   image?: Prisma.StringFilter<"Item"> | string
   price?: Prisma.DecimalFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFilter<"Item"> | $Enums.Size
   season?: Prisma.EnumSeasonFilter<"Item"> | $Enums.Season
   stockQuantity?: Prisma.IntFilter<"Item"> | number
   story?: Prisma.StringNullableFilter<"Item"> | string | null
@@ -320,7 +312,6 @@ export type ItemOrderByWithRelationInput = {
   description?: Prisma.SortOrder
   image?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  size?: Prisma.SortOrder
   season?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   story?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -346,7 +337,6 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringFilter<"Item"> | string
   image?: Prisma.StringFilter<"Item"> | string
   price?: Prisma.DecimalFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFilter<"Item"> | $Enums.Size
   season?: Prisma.EnumSeasonFilter<"Item"> | $Enums.Season
   stockQuantity?: Prisma.IntFilter<"Item"> | number
   story?: Prisma.StringNullableFilter<"Item"> | string | null
@@ -369,7 +359,6 @@ export type ItemOrderByWithAggregationInput = {
   description?: Prisma.SortOrder
   image?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  size?: Prisma.SortOrder
   season?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   story?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -394,7 +383,6 @@ export type ItemScalarWhereWithAggregatesInput = {
   description?: Prisma.StringWithAggregatesFilter<"Item"> | string
   image?: Prisma.StringWithAggregatesFilter<"Item"> | string
   price?: Prisma.DecimalWithAggregatesFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeWithAggregatesFilter<"Item"> | $Enums.Size
   season?: Prisma.EnumSeasonWithAggregatesFilter<"Item"> | $Enums.Season
   stockQuantity?: Prisma.IntWithAggregatesFilter<"Item"> | number
   story?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
@@ -408,7 +396,6 @@ export type ItemCreateInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -431,7 +418,6 @@ export type ItemUncheckedCreateInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -449,7 +435,6 @@ export type ItemUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -472,7 +457,6 @@ export type ItemUncheckedUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -493,7 +477,6 @@ export type ItemCreateManyInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -507,7 +490,6 @@ export type ItemUpdateManyMutationInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -524,7 +506,6 @@ export type ItemUncheckedUpdateManyInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -551,7 +532,6 @@ export type ItemCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   image?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  size?: Prisma.SortOrder
   season?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   story?: Prisma.SortOrder
@@ -576,7 +556,6 @@ export type ItemMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   image?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  size?: Prisma.SortOrder
   season?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   story?: Prisma.SortOrder
@@ -593,7 +572,6 @@ export type ItemMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   image?: Prisma.SortOrder
   price?: Prisma.SortOrder
-  size?: Prisma.SortOrder
   season?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   story?: Prisma.SortOrder
@@ -704,10 +682,6 @@ export type ItemUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
 }
 
-export type EnumSizeFieldUpdateOperationsInput = {
-  set?: $Enums.Size
-}
-
 export type EnumSeasonFieldUpdateOperationsInput = {
   set?: $Enums.Season
 }
@@ -777,7 +751,6 @@ export type ItemCreateWithoutGrandMotherInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -798,7 +771,6 @@ export type ItemUncheckedCreateWithoutGrandMotherInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -848,7 +820,6 @@ export type ItemScalarWhereInput = {
   description?: Prisma.StringFilter<"Item"> | string
   image?: Prisma.StringFilter<"Item"> | string
   price?: Prisma.DecimalFilter<"Item"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFilter<"Item"> | $Enums.Size
   season?: Prisma.EnumSeasonFilter<"Item"> | $Enums.Season
   stockQuantity?: Prisma.IntFilter<"Item"> | number
   story?: Prisma.StringNullableFilter<"Item"> | string | null
@@ -862,7 +833,6 @@ export type ItemCreateWithoutCategoryInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -883,7 +853,6 @@ export type ItemUncheckedCreateWithoutCategoryInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -927,7 +896,6 @@ export type ItemCreateWithoutBoxItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -949,7 +917,6 @@ export type ItemUncheckedCreateWithoutBoxItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -982,7 +949,6 @@ export type ItemUpdateWithoutBoxItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1004,7 +970,6 @@ export type ItemUncheckedUpdateWithoutBoxItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1021,7 +986,6 @@ export type ItemCreateWithoutSubscriptionDayItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1043,7 +1007,6 @@ export type ItemUncheckedCreateWithoutSubscriptionDayItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1076,7 +1039,6 @@ export type ItemUpdateWithoutSubscriptionDayItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1098,7 +1060,6 @@ export type ItemUncheckedUpdateWithoutSubscriptionDayItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1115,7 +1076,6 @@ export type ItemCreateWithoutOrderItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1137,7 +1097,6 @@ export type ItemUncheckedCreateWithoutOrderItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1170,7 +1129,6 @@ export type ItemUpdateWithoutOrderItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1192,7 +1150,6 @@ export type ItemUncheckedUpdateWithoutOrderItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1209,7 +1166,6 @@ export type ItemCreateWithoutSpecialOrderItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1231,7 +1187,6 @@ export type ItemUncheckedCreateWithoutSpecialOrderItemsInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1264,7 +1219,6 @@ export type ItemUpdateWithoutSpecialOrderItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1286,7 +1240,6 @@ export type ItemUncheckedUpdateWithoutSpecialOrderItemsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1305,7 +1258,6 @@ export type ItemCreateManyGrandMotherInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1319,7 +1271,6 @@ export type ItemUpdateWithoutGrandMotherInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1340,7 +1291,6 @@ export type ItemUncheckedUpdateWithoutGrandMotherInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1360,7 +1310,6 @@ export type ItemUncheckedUpdateManyWithoutGrandMotherInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1376,7 +1325,6 @@ export type ItemCreateManyCategoryInput = {
   description: string
   image: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  size: $Enums.Size
   season: $Enums.Season
   stockQuantity?: number
   story?: string | null
@@ -1390,7 +1338,6 @@ export type ItemUpdateWithoutCategoryInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1411,7 +1358,6 @@ export type ItemUncheckedUpdateWithoutCategoryInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1431,7 +1377,6 @@ export type ItemUncheckedUpdateManyWithoutCategoryInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   season?: Prisma.EnumSeasonFieldUpdateOperationsInput | $Enums.Season
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   story?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1506,7 +1451,6 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   image?: boolean
   price?: boolean
-  size?: boolean
   season?: boolean
   stockQuantity?: boolean
   story?: boolean
@@ -1530,7 +1474,6 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   image?: boolean
   price?: boolean
-  size?: boolean
   season?: boolean
   stockQuantity?: boolean
   story?: boolean
@@ -1549,7 +1492,6 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   image?: boolean
   price?: boolean
-  size?: boolean
   season?: boolean
   stockQuantity?: boolean
   story?: boolean
@@ -1568,7 +1510,6 @@ export type ItemSelectScalar = {
   description?: boolean
   image?: boolean
   price?: boolean
-  size?: boolean
   season?: boolean
   stockQuantity?: boolean
   story?: boolean
@@ -1577,7 +1518,7 @@ export type ItemSelectScalar = {
   isShippable?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "grandMotherId" | "categoryId" | "name" | "description" | "image" | "price" | "size" | "season" | "stockQuantity" | "story" | "recipe" | "isRechargeable" | "isShippable", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "grandMotherId" | "categoryId" | "name" | "description" | "image" | "price" | "season" | "stockQuantity" | "story" | "recipe" | "isRechargeable" | "isShippable", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grandMother?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1614,7 +1555,6 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string
     image: string
     price: runtime.Decimal
-    size: $Enums.Size
     season: $Enums.Season
     stockQuantity: number
     story: string | null
@@ -2057,7 +1997,6 @@ export interface ItemFieldRefs {
   readonly description: Prisma.FieldRef<"Item", 'String'>
   readonly image: Prisma.FieldRef<"Item", 'String'>
   readonly price: Prisma.FieldRef<"Item", 'Decimal'>
-  readonly size: Prisma.FieldRef<"Item", 'Size'>
   readonly season: Prisma.FieldRef<"Item", 'Season'>
   readonly stockQuantity: Prisma.FieldRef<"Item", 'Int'>
   readonly story: Prisma.FieldRef<"Item", 'String'>

@@ -186,7 +186,6 @@ export const ItemScalarFieldEnum = {
   description: 'description',
   image: 'image',
   price: 'price',
-  size: 'size',
   season: 'season',
   stockQuantity: 'stockQuantity',
   story: 'story',

@@ -2200,7 +2200,6 @@ export const ItemScalarFieldEnum = {
   description: 'description',
   image: 'image',
   price: 'price',
-  size: 'size',
   season: 'season',
   stockQuantity: 'stockQuantity',
   story: 'story',
@@ -2533,20 +2532,6 @@ export type EnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'TransactionType[]'
  */
 export type ListEnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransactionType[]'>
-    
-
-
-/**
- * Reference to a field of type 'Size'
- */
-export type EnumSizeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Size'>
-    
-
-
-/**
- * Reference to a field of type 'Size[]'
- */
-export type ListEnumSizeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Size[]'>
     
 
 

@@ -1,4 +1,4 @@
-import { Size, Season } from '../../generated/prisma/client';
+import { Season } from '../../generated/prisma/client';
 import { IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, Length, Matches, Max, Min, ValidateIf } from 'class-validator';
 import { CatalogQueryDto } from '../../common/catalog/catalog-query.dto';
 import { DecimalString, moneyPattern, Trimmed } from '../../common/catalog/fields';
@@ -61,9 +61,6 @@ export class CreateItemDto {
   @ApiProperty({ example: 'https://res.cloudinary.com/demo/image/upload/v1/mouneh/images/x.jpg', description: 'URL returned by POST /api/items/image.' })
   image!: string;
 
-  @IsEnum(Size)
-  @ApiProperty({ enum: Size, example: Size.MEDIUM })
-  size!: Size;
 
   //@Season()
   @IsEnum(Season)

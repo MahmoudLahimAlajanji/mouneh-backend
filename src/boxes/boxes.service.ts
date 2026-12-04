@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { OrderStatus, Prisma, Role } from '../generated/prisma/client';
 import type { Cache } from 'cache-manager';
 import { boxesKey, catalogCache, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
@@ -18,7 +18,7 @@ const boxCatalog = {
       quantity: true,
       item: {
         select: {
-          id: true, name: true, size: true, image: true, categoryId: true, grandMotherId: true,
+          id: true, name: true, image: true, categoryId: true, grandMotherId: true,
           grandMother: { select: { fullName: true } },
           category: { select: { type: true } },
         },
@@ -104,16 +104,34 @@ export class BoxesService {
 
   image(file: UploadFile) { return { imageUrl: uploadUrl(file, 'images') }; }
 
-  private async assertOwnsContent(user: AuthIdentity, itemIds: number[], voiceMessageId?: number) {
-    if (user.role === Role.ADMIN) return;
+    private async assertOwnsContent(user: AuthIdentity, itemIds: number[], voiceMessageId?: number) {
     const ids = [...new Set(itemIds)];
-    const own = await this.prisma.item.count({ where: { id: { in: ids }, grandMotherId: user.userId } });
-    if (own !== ids.length) throw new ForbiddenException('You can only put your own items in a box.');
+
+    const items = await this.prisma.item.findMany({
+      where: { id: { in: ids } },
+      select: { grandMotherId: true },
+    });
+    if (items.length !== ids.length) throw new NotFoundException('One or more items were not found.');
+
+    const makers = new Set(items.map((item) => item.grandMotherId));
+    if (makers.size > 1) {
+      throw new BadRequestException('All items in a box must belong to the same grandma.');
+    }
+    const makerId = [...makers][0];
+
+    if (user.role !== Role.ADMIN && makerId !== undefined && makerId !== user.userId) {
+      throw new ForbiddenException('You can only put your own items in a box.');
+    }
+
     if (voiceMessageId !== undefined) {
+      const ownerId = makerId ?? (user.role === Role.GRANDMA ? user.userId : undefined);
       const voice = await this.prisma.voiceMessage.findFirst({
-        where: { id: voiceMessageId, grandmaId: user.userId }, select: { id: true },
+        where: { id: voiceMessageId, grandmaId: ownerId },
+        select: { id: true },
       });
-      if (!voice) throw new ForbiddenException('Use one of your own voice messages.');
+      if (!voice) {
+        throw new BadRequestException('The voice message must belong to the same grandma as the box items.');
+      }
     }
   }
 
@@ -135,11 +153,23 @@ export class BoxesService {
     return serializeBox(box);
   }
 
-  async update(user: AuthIdentity, id: number, { items, ...dto }: UpdateBoxDto) {
+    async update(user: AuthIdentity, id: number, { items, ...dto }: UpdateBoxDto) {
     await this.assertOwnsBox(user, id);
-    await this.assertOwnsContent(user, items?.map((i) => i.itemId) ?? [], dto.voiceMessageId);
+
+    if (items || dto.voiceMessageId !== undefined) {
+      const current = await this.prisma.box.findUniqueOrThrow({
+        where: { id },
+        select: { voiceMessageId: true, boxItems: { select: { itemId: true } } },
+      });
+      await this.assertOwnsContent(
+        user,
+        items ? items.map((i) => i.itemId) : current.boxItems.map((b) => b.itemId),
+        dto.voiceMessageId ?? current.voiceMessageId,
+      );
+    }
+
     if (dto.imageUrl !== undefined) await requireUploadedImage(dto.imageUrl);
-        const old = dto.imageUrl !== undefined
+    const old = dto.imageUrl !== undefined
       ? await this.prisma.box.findUnique({ where: { id }, select: { imageUrl: true } })
       : null;
     const box = await this.prisma.$transaction(async (tx) => {
@@ -159,7 +189,7 @@ export class BoxesService {
       });
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
-        if (old && old.imageUrl !== dto.imageUrl) await removeCloudinaryUrl(old.imageUrl);
+    if (old && old.imageUrl !== dto.imageUrl) await removeCloudinaryUrl(old.imageUrl);
     return serializeBox(box);
   }
 

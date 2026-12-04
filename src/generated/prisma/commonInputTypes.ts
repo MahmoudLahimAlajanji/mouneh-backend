@@ -263,28 +263,11 @@ export type EnumTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTransactionTypeFilter<$PrismaModel>
 }
 
-export type EnumSizeFilter<$PrismaModel = never> = {
-  equals?: $Enums.Size | Prisma.EnumSizeFieldRefInput<$PrismaModel>
-  in?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSizeFilter<$PrismaModel> | $Enums.Size
-}
-
 export type EnumSeasonFilter<$PrismaModel = never> = {
   equals?: $Enums.Season | Prisma.EnumSeasonFieldRefInput<$PrismaModel>
   in?: $Enums.Season[] | Prisma.ListEnumSeasonFieldRefInput<$PrismaModel>
   notIn?: $Enums.Season[] | Prisma.ListEnumSeasonFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumSeasonFilter<$PrismaModel> | $Enums.Season
-}
-
-export type EnumSizeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Size | Prisma.EnumSizeFieldRefInput<$PrismaModel>
-  in?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSizeWithAggregatesFilter<$PrismaModel> | $Enums.Size
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumSizeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumSizeFilter<$PrismaModel>
 }
 
 export type EnumSeasonWithAggregatesFilter<$PrismaModel = never> = {
@@ -746,28 +729,11 @@ export type NestedEnumTransactionTypeWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumTransactionTypeFilter<$PrismaModel>
 }
 
-export type NestedEnumSizeFilter<$PrismaModel = never> = {
-  equals?: $Enums.Size | Prisma.EnumSizeFieldRefInput<$PrismaModel>
-  in?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSizeFilter<$PrismaModel> | $Enums.Size
-}
-
 export type NestedEnumSeasonFilter<$PrismaModel = never> = {
   equals?: $Enums.Season | Prisma.EnumSeasonFieldRefInput<$PrismaModel>
   in?: $Enums.Season[] | Prisma.ListEnumSeasonFieldRefInput<$PrismaModel>
   notIn?: $Enums.Season[] | Prisma.ListEnumSeasonFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumSeasonFilter<$PrismaModel> | $Enums.Season
-}
-
-export type NestedEnumSizeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Size | Prisma.EnumSizeFieldRefInput<$PrismaModel>
-  in?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Size[] | Prisma.ListEnumSizeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSizeWithAggregatesFilter<$PrismaModel> | $Enums.Size
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumSizeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumSizeFilter<$PrismaModel>
 }
 
 export type NestedEnumSeasonWithAggregatesFilter<$PrismaModel = never> = {

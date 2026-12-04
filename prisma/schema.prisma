@@ -71,11 +71,7 @@ enum DeliveryMethod {
   PICKUP
 }
 
-enum Size {
-  SMALL
-  MEDIUM
-  LARGE
-}
+
 
 enum Season {
   SPRING
@@ -231,7 +227,6 @@ model Item {
   description   String
   image         String
   price         Decimal  @db.Decimal(10, 2)
-  size          Size
   season        Season
   stockQuantity Int      @default(0)
   story         String?

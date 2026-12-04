@@ -99,15 +99,6 @@ export const DeliveryMethod = {
 export type DeliveryMethod = (typeof DeliveryMethod)[keyof typeof DeliveryMethod]
 
 
-export const Size = {
-  SMALL: 'SMALL',
-  MEDIUM: 'MEDIUM',
-  LARGE: 'LARGE'
-} as const
-
-export type Size = (typeof Size)[keyof typeof Size]
-
-
 export const Season = {
   SPRING: 'SPRING',
   SUMMER: 'SUMMER',
