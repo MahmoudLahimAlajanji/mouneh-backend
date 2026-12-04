@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UploadedFile, UseInterceptors,
+  Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Role } from '../generated/prisma/client';
@@ -29,7 +29,9 @@ export class ItemsController {
   @Public()
   @ApiOperation({ summary: 'List internationally shippable items grouped by category', description: 'Public - no token required.' })
   @ApiResponse({ status: 200, description: 'Categories with their shippable items.' })
-  shippable() { return this.items.shippable(); }
+    shippable(@Query('grandMotherId', new ParseIntPipe({ optional: true })) grandMotherId?: number) {
+    return this.items.shippable(grandMotherId);
+  }
   
   @Get(':id')
   @Public()

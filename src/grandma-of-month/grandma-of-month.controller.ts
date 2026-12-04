@@ -19,6 +19,7 @@ export class GrandmaOfMonthController {
   @ApiResponse({ status: 400, description: 'Validation failed.' })
   list(@Query() query: GrandmaOfMonthQueryDto) { return this.grandmas.list(query); }
 
+  
   @Post()
   @Roles(Role.ADMIN)
   @ApiBearerAuth()

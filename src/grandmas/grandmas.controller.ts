@@ -21,6 +21,10 @@ export class GrandmasController {
   @Public()
   popular(@Query() query: PaginationDto) { return this.grandmas.popular(query); }
   
+  @Get('shippable')
+  @Public()
+ shippable() { return this.grandmas.shippable(); }
+
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Get a grandma by id', description: 'Public - no token required.' })

@@ -73,4 +73,15 @@ export class GrandmasService {
     if (!grandma) throw new NotFoundException('Grandma not found.');
     return grandma;
   }
+  shippable() {
+  return this.prisma.user.findMany({
+    where: { role: Role.GRANDMA, isActive: true, items: { some: { isShippable: true } } },
+    orderBy: { fullName: 'asc' },
+    select: {
+      id: true, fullName: true,
+      profile: { select: { caption: true, avatarUrl: true } },
+      _count: { select: { items: { where: { isShippable: true } } } },
+    },
+  });
+}
 }

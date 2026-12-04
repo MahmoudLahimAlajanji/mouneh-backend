@@ -4,7 +4,7 @@ import { AuthIdentity } from '../common/decorators/current-user.decorator';
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { PrismaService } from '../prisma/prisma.service';
-import { PLATFORM_FEE_RATE } from '../orders/orders.accounting';
+import { isCancellableBefore, PLATFORM_FEE_RATE, SPECIAL_ORDER_DISCOUNT } from '../orders/orders.accounting';
 import {
   CreateSpecialOrderDto,
   QuoteLineDto,
@@ -89,17 +89,29 @@ export class SpecialOrdersService {
   return this.transition(id, undefined, status, from, lines);
 }
 
-  reply(userId: number, id: number, { status }: SpecialOrderReplyDto) {
-    const from = status === SpecialOrderStatus.ACCEPTED
-      ? [SpecialOrderStatus.QUOTED]
-      : [SpecialOrderStatus.REQUESTED, SpecialOrderStatus.QUOTED, SpecialOrderStatus.ACCEPTED];
-    return this.transition(id, userId, status, from);
+
+async reply(userId: number, id: number, { status }: SpecialOrderReplyDto) {
+  if (status === SpecialOrderStatus.CANCELLED) {
+    const found = await this.prisma.specialOrderRequest.findFirst({
+      where: { id, userId }, select: { status: true, eventDate: true },
+    });
+    if (found?.status === SpecialOrderStatus.ACCEPTED && !isCancellableBefore(found.eventDate)) {
+      throw new ConflictException('An accepted request can only be cancelled up to 3 days before the event.');
+    }
   }
+  const from = status === SpecialOrderStatus.ACCEPTED
+    ? [SpecialOrderStatus.QUOTED]
+    : [SpecialOrderStatus.REQUESTED, SpecialOrderStatus.QUOTED, SpecialOrderStatus.ACCEPTED];
+  return this.transition(id, userId, status, from);
+}
 
   /** يطبّق تسعير المدير على بنود الطلب ويعيد حساب السعر الإجمالي (داخل نفس الـ Transaction). */
   private async applyQuote(tx: Prisma.TransactionClient, requestId: number, quote: QuoteLineDto[]) {
     const lines = await tx.specialOrderItem.findMany({ where: { specialOrderId: requestId } });
-    const prices = new Map(quote.map((line) => [line.id, new Prisma.Decimal(line.unitPrice)]));
+        const prices = new Map(quote.map((line) => [
+      line.id,
+      new Prisma.Decimal(line.unitPrice).times(SPECIAL_ORDER_DISCOUNT).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
+    ]));
         if (prices.size !== quote.length || quote.length !== lines.length
       || quote.some((line) => !lines.some((row) => row.id === line.id))) {
       throw new BadRequestException('Quote must price every line of this request exactly once.');

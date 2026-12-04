@@ -90,4 +90,5 @@ export class GrandmaOfMonthService {
     await this.prisma.grandmaOfMonth.delete({ where: { id } });
     await invalidateCatalog(this.cache, [grandmaOfMonthKey]);
   }
+  
 }

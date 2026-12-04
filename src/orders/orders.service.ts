@@ -33,6 +33,7 @@ import {
   priceLine,
   PricedLine,
   sumMoney,
+  isCancellableBefore,
 } from './orders.accounting';
 
 type LineSource = { itemId?: number; boxId?: number; quantity: number; unitPrice?: Prisma.Decimal };
@@ -41,7 +42,7 @@ type InventoryLine = Pick<PricedLine, 'boxId' | 'quantity' | 'components'>;
 const maxOrderTotal = '99999999.99'; // Order.total / Payment.amount = Decimal(10,2)
 const maxWalletMoney = '9999999999.99'; // Wallet.balance / heldBalance = Decimal(12,2)
 const MAX_OPEN_UNPAID_ORDERS = 10;
-const CART_DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); // خصم 10% على الطلبات الخاصة والاشتراك (الطلب العادي بدون خصم)
+const CART_DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); // خصم 10% على أيام الاشتراك فقط
 
 const orderSelect = {
   id: true,
@@ -145,9 +146,9 @@ export class OrdersService {
           select: { email: true, fullName: true, phone: true },
         });
         const sources = await this.resolveSources(tx, userId, dto);
-        const lines = await this.priceSources(
-          tx, sources, true, dto.orderType !== OrderType.NORMAL ? CART_DISCOUNT_FACTOR : undefined,
-        );
+        
+        // السعر الذي حدده الأدمن في العرض المقبول هو السعر النهائي، بدون أي خصم إضافي
+        const lines = await this.priceSources(tx, sources, true);
         const delivery = await this.resolveDelivery(tx, userId, customer, dto, lines);
 
            if (delivery.method === DeliveryMethod.INTERNATIONAL) {
@@ -155,6 +156,11 @@ export class OrdersService {
           const blocked = await tx.item.count({ where: { id: { in: itemIds }, isShippable: false } });
           if (blocked) throw new ConflictException('One or more items cannot be shipped internationally.');
         }
+                  const makers = new Set(lines.flatMap((line) => line.components.map((c) => c.grandMotherId)));
+          if (makers.size > 1) {
+            throw new ConflictException('International orders must contain products from a single grandma.');
+          }
+         
 
         const total = sumMoney(lines.map((line) => line.total)).plus(delivery.shippingCost);
         if (total.gt(maxOrderTotal)) throw new BadRequestException('The order total exceeds the supported amount.');
@@ -380,18 +386,30 @@ export class OrdersService {
     });
   }
 
-  async cancel(identity: AuthIdentity, id: number) {
+
+    async cancel(identity: AuthIdentity, id: number, system = false) {
     const result = await this.transact(async (tx) => {
       const order = await tx.order.findFirst({
         where: { id, ...(identity.role === Role.ADMIN ? {} : { userId: identity.userId }) },
-        include: { items: true, payment: true, delivery: true },
-      });
+        include: {
+          items: true, payment: true, delivery: true,
+          giftOption: { select: { deliverOn: true } },
+          specialOrderRequest: { select: { eventDate: true } },
+        },
+       });
       if (!order) throw new NotFoundException('Order not found.');
       if (order.status === OrderStatus.CANCELLED) {
         return { order: await tx.order.findUniqueOrThrow({ where: { id }, select: orderSelect }), changed: false };
       }
+            const isAdmin = identity.role === Role.ADMIN;
+      const eventDate = order.specialOrderRequest?.eventDate ?? order.giftOption?.deliverOn ?? null;
+      const beforeCutoff = isCancellableBefore(eventDate);
+      if (!isAdmin && !system && eventDate && !beforeCutoff) {
+        throw new ConflictException('Event and gift orders can only be cancelled up to 3 days before the date.');
+      }
       const canCancel = order.status === OrderStatus.PENDING
-        || (identity.role === Role.ADMIN && (order.status === OrderStatus.PAID || order.status === OrderStatus.PREPARING));
+        || ((isAdmin || (Boolean(eventDate) && beforeCutoff))
+          && (order.status === OrderStatus.PAID || order.status === OrderStatus.PREPARING));
       if (!canCancel || !order.payment || !order.delivery) {
         throw new ConflictException('The order cannot be cancelled at its current status.');
       }
@@ -448,7 +466,7 @@ export class OrdersService {
     });
     for (const order of stale) {
       try {
-        await this.cancel({ userId: order.userId, role: Role.CUSTOMER, sessionId: 0 }, order.id);
+        await this.cancel({ userId: order.userId, role: Role.CUSTOMER, sessionId: 0 }, order.id, true);
       } catch {
       }
     }

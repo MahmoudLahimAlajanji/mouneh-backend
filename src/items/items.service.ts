@@ -50,21 +50,25 @@ private async requireActiveGrandma(id: number) {
 }
   image(file: UploadFile) { return { image: uploadUrl(file, 'images') }; }
 
-  // المنتجات القابلة للشحن الدولي مصنفة حسب الفئة
-  shippable() {
-    return this.prisma.category.findMany({
-      where: { items: { some: { isShippable: true } } },
-      select: {
-        id: true, type: true,
-        items: {
-          where: { isShippable: true },
-          orderBy: { name: 'asc' },
-          include: { grandMother: { select: { id: true, fullName: true } } },
-        },
+ 
+  shippable(grandMotherId?: number) {
+  const itemWhere = {
+    isShippable: true,
+    grandMother: { isActive: true },
+    ...(grandMotherId ? { grandMotherId } : {}),
+  };
+  return this.prisma.category.findMany({
+    where: { items: { some: itemWhere } },
+    select: {
+      id: true, type: true,
+      items: {
+        where: itemWhere, orderBy: { name: 'asc' },
+        include: { grandMother: { select: { id: true, fullName: true } } },
       },
-      orderBy: { type: 'asc' },
-    });
-  }
+    },
+    orderBy: { type: 'asc' },
+  });
+}
 
   async create(user: AuthIdentity, { grandMotherId, ...dto }: CreateItemDto) {
   if (dto.isShippable !== undefined && user.role !== Role.ADMIN) throw new ForbiddenException('Only an admin can change shipping eligibility.');

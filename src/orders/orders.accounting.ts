@@ -3,6 +3,12 @@ import { Prisma } from '../generated/prisma/client';
 
 export const MAX_DATABASE_INT = 2_147_483_647;
 export const PLATFORM_FEE_RATE = '0.20'; 
+export const SPECIAL_ORDER_DISCOUNT = new Prisma.Decimal('1');
+
+export const EVENT_CANCEL_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+export const isCancellableBefore = (date: Date | null | undefined, now = new Date()): boolean =>
+  !date || date.getTime() - now.getTime() >= EVENT_CANCEL_WINDOW_MS;
+
 
 type CatalogComponent = {
   itemId: number;
