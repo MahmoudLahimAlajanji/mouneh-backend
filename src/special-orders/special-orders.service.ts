@@ -12,6 +12,8 @@ import {
   SpecialOrderReplyDto,
 } from './dto/special-order.dto';
 
+const MAX_MONEY = '99999999.99';
+
 @Injectable()
 export class SpecialOrdersService {
   constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsGateway) {}
@@ -37,19 +39,21 @@ export class SpecialOrdersService {
         if (!found) throw new NotFoundException('Item or box not found');
         const unitPrice = 'totalPrice' in found ? found.totalPrice : found.price;
         const total = unitPrice.times(line.quantity);
+        if (total.gt(MAX_MONEY)) throw new BadRequestException('A line total exceeds the supported amount.');
         return {
           itemId: line.itemId, boxId: line.boxId, itemName: found.name, unitPrice, quantity: line.quantity, total,
           platformFee: total.times(PLATFORM_FEE_RATE).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
         };
       });
       const price = lines.reduce((sum, l) => sum.plus(l.total), new Prisma.Decimal(0));
+      if (price.gt(MAX_MONEY)) throw new BadRequestException('The request total exceeds the supported amount.');
       return tx.specialOrderRequest.create({
         data: { userId, price, eventDate, items: { create: lines } },
         include: { items: true },
       });
     });
 
-    // إشعار الأدمن بوصول طلب خاص جديد (أعراس/فعاليات)
+    
     void this.notifyAdmins('special-order.requested', {
       id: request.id,
       userId,
@@ -105,7 +109,6 @@ async reply(userId: number, id: number, { status }: SpecialOrderReplyDto) {
   return this.transition(id, userId, status, from);
 }
 
-  /** يطبّق تسعير المدير على بنود الطلب ويعيد حساب السعر الإجمالي (داخل نفس الـ Transaction). */
   private async applyQuote(tx: Prisma.TransactionClient, requestId: number, quote: QuoteLineDto[]) {
     const lines = await tx.specialOrderItem.findMany({ where: { specialOrderId: requestId } });
         const prices = new Map(quote.map((line) => [
@@ -120,10 +123,12 @@ async reply(userId: number, id: number, { status }: SpecialOrderReplyDto) {
     for (const line of lines) {
       const unitPrice = prices.get(line.id) ?? line.unitPrice;
       const total = unitPrice.times(line.quantity);
+      if (total.gt(MAX_MONEY)) throw new BadRequestException('A line total exceeds the supported amount.');
       const platformFee = total.times(PLATFORM_FEE_RATE).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
       await tx.specialOrderItem.update({ where: { id: line.id }, data: { unitPrice, total, platformFee } });
       price = price.plus(total);
     }
+    if (price.gt(MAX_MONEY)) throw new BadRequestException('The request total exceeds the supported amount.');
     await tx.specialOrderRequest.update({ where: { id: requestId }, data: { price } });
     return price;
   }

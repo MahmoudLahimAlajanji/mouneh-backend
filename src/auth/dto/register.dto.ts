@@ -4,7 +4,6 @@ import { Role } from '../../generated/prisma/client';
 import { LoginDto } from './login.dto';
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 
-// ADMIN is rejected on purpose: the admin account is created by prisma/seed.ts only.
 const SIGNUP_ROLES = [Role.CUSTOMER, Role.GRANDMA] as const;
 
 export class RegisterDto extends OmitType(LoginDto, ['password'] as const) {

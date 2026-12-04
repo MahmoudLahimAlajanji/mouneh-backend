@@ -7,7 +7,8 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthTokensDto, AuthUserDto } from './dto/auth-response.dto';
+import { AuthUserDto } from './dto/AuthUserDto.dto';
+import { AuthTokensDto } from './dto/AuthTokensDto.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -26,7 +27,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60 * 1000 } }) // 5 attempts per minute per IP
+  @Throttle({ default: { limit: 5, ttl: 60 * 1000 } }) 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')

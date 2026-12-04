@@ -8,10 +8,11 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { ImageUploadPipe, UploadCleanupInterceptor, imageUploadOptions, uploadUrl, type UploadFile } from '../common/uploads';
 import { BoxesService } from './boxes.service';
-import { BoxQueryDto, CreateBoxDto, CreateBoxFormDto, UpdateBoxDto, UpdateBoxFormDto } from './dto/box.dto';
+import { BoxQueryDto } from './dto/BoxItemDto.dto';
 import { AuthIdentity, CurrentUser } from '../common/decorators/current-user.decorator';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PaginationDto } from '../common/dto/pagination.dto';
+import { CreateBoxFormDto, UpdateBoxFormDto } from './dto/CreateBoxFormDto.dto';
 
 @ApiTags('Boxes')
 @Controller('boxes')

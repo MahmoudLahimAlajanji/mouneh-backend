@@ -8,9 +8,10 @@ import { Public } from '../common/decorators/public.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { ImageUploadPipe, UploadCleanupInterceptor, imageUploadOptions, uploadUrl, type UploadFile } from '../common/uploads';
-import { CreateItemDto, CreateItemFormDto, ItemQueryDto, UpdateItemDto, UpdateItemFormDto } from './dto/item.dto';
+import { CreateItemDto,  ItemQueryDto, UpdateItemDto } from './dto/CreateItemDto.dto';
 import { ItemsService } from './items.service';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { CreateItemFormDto, UpdateItemFormDto } from './dto/CreateItemFormDto.dto';
 
 @ApiTags('Items')
 @Controller('items')

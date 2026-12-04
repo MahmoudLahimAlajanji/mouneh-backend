@@ -6,8 +6,9 @@ import { boxesKey, catalogCache, grandmaOfMonthKey, invalidateCatalog } from '..
 import type { AuthIdentity } from '../common/decorators/current-user.decorator';
 import { removeCloudinaryUrl, requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
-import { BoxQueryDto, CreateBoxDto, UpdateBoxDto } from './dto/box.dto';
+import { BoxQueryDto } from './dto/BoxItemDto.dto';
 import { PaginationDto } from '../common/dto/pagination.dto';
+import { CreateBoxDto, UpdateBoxDto } from './dto/CreateBoxDto.dto';
 
 const boxCatalog = {
   boxItems: {
@@ -51,6 +52,9 @@ export class BoxesService {
     isAvailable: includeUnavailable ? undefined : true, season,
     name: search ? { contains: search, mode: 'insensitive' } : undefined,
     boxItems: categoryId || grandMotherId ? { some: { item: { categoryId, grandMotherId } } } : undefined,
+       
+   ...(includeUnavailable ? {} : { NOT: { boxItems: { some: { item: { grandMother: { isActive: false } } } } } }),
+  
   };
   return catalogCache(this.cache, boxesKey, { ...query, includeUnavailable }, async () => {
       const [boxes, total] = await this.prisma.$transaction([
@@ -61,11 +65,13 @@ export class BoxesService {
     });
   }
 
-    /** الأكثر طلباً: حسب counter تنازلياً (الصناديق المتاحة فقط) */
   popular(query: PaginationDto) {
     const { page, limit, skip } = query;
     return catalogCache(this.cache, boxesKey, { popular: true, page, limit }, async () => {
-      const where: Prisma.BoxWhereInput = { isAvailable: true };
+       const where: Prisma.BoxWhereInput = {
+       isAvailable: true,
+      NOT: { boxItems: { some: { item: { grandMother: { isActive: false } } } } },
+      };
       const [boxes, total] = await this.prisma.$transaction([
         this.prisma.box.findMany({
           where, skip, take: limit, orderBy: [{ counter: 'desc' }, { id: 'asc' }], include: boxCatalog,
@@ -76,7 +82,6 @@ export class BoxesService {
     });
   }
 
-  /** صناديق الجدة: كل منتجاتها تخصها (تشمل المعطّلة) */
   async mine(userId: number) {
     const boxes = await this.prisma.box.findMany({
       where: {
@@ -90,7 +95,10 @@ export class BoxesService {
   }
 
   async get(id: number) {
-    const box = await this.prisma.box.findUniqueOrThrow({ where: { id, isAvailable: true }, include: boxCatalog });
+     const box = await this.prisma.box.findUniqueOrThrow({
+   where: { id, isAvailable: true, NOT: { boxItems: { some: { item: { grandMother: { isActive: false } } } } } },
+   include: boxCatalog,
+ });
     return serializeBox(box);
   }
 

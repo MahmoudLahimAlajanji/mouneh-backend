@@ -15,7 +15,7 @@ type AuthUser = { userId: number; role: Role };
 export class WalletController {
   constructor(private readonly walletService: WalletService) {}
 
-  // أي مستخدم مسجّل (زبون / جدّة / مدير): عرض المحفظة
+  
   @Get()
   @ApiOperation({ summary: 'Get my wallet', description: 'Any authenticated user.' })
   @ApiResponse({ status: 200, description: 'The wallet and its balance.' })
@@ -33,7 +33,7 @@ export class WalletController {
     return this.walletService.transactions(user.userId, query);
   }
 
-  // الشحن للزبون فقط — محفظة الجدّة للعرض فقط
+  
   @Post('deposit')
   @Roles(Role.CUSTOMER)
   @ApiOperation({ summary: 'Deposit money into my wallet', description: 'Allowed roles: CUSTOMER.' })

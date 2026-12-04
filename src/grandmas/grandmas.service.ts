@@ -15,7 +15,6 @@ type PopularRow = {
 export class GrandmasService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // حسب id من الأقدم
   list(query: PaginationDto) {
     const where = { role: Role.GRANDMA, isActive: true };
     return this.prisma.$transaction([
@@ -31,7 +30,6 @@ export class GrandmasService {
     ]).then(([data, total]) => ({ data, total, page: query.page, limit: query.limit }));
   }
 
-  // الأكثر طلباً: عدد الطلبات (غير الملغاة) اللي فيها منتج للجدة مباشرة أو داخل صندوق
   async popular(query: PaginationDto) {
     const ranked = Prisma.sql`
       SELECT u.id AS id, u."fullName" AS "fullName", p.caption AS caption, p."avatarUrl" AS "avatarUrl",

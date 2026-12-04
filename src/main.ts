@@ -48,7 +48,7 @@ async function bootstrap() {
     configService.getOrThrow<string>('CORS_ORIGINS'),
   );
 
-  // Cloudinary
+  
   cloudinary.config({
     cloud_name: configService.getOrThrow<string>('CLOUDINARY_CLOUD_NAME'),
     api_key: configService.getOrThrow<string>('CLOUDINARY_API_KEY'),
@@ -75,7 +75,7 @@ async function bootstrap() {
     }),
   );
 
-  // Swagger Configuration
+  
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Mouneh API')
     .setDescription(
@@ -101,7 +101,7 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  // Start Server
+  
   await app.listen(
     configService.getOrThrow<number>('PORT'),
     '0.0.0.0',

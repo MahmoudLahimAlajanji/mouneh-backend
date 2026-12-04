@@ -15,12 +15,12 @@ import { publicUserSelect } from '../common/public-user-select';
 import { Prisma, Role } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ACCESS_TOKEN_TTL, BCRYPT_ROUNDS, REFRESH_TOKEN_TTL } from './auth.constants';
-import type { AuthTokensDto, AuthUserDto } from './dto/auth-response.dto';
+import type { AuthUserDto } from './dto/AuthUserDto.dto';
 import type { LoginDto } from './dto/login.dto';
 import type { RefreshDto } from './dto/refresh.dto';
 import type { RegisterDto } from './dto/register.dto';
+import { AuthTokensDto } from './dto/AuthTokensDto.dto';
 
-// Used so bcrypt.compare always runs, even when the email does not exist (no timing leak).
 const DUMMY_PASSWORD_HASH = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 const INVALID_REFRESH = 'Refresh token is invalid or expired.';
 
@@ -38,12 +38,10 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
-  // ---------------------------------------------------------------- register
   async register(dto: RegisterDto): Promise<AuthUserDto> {
     this.checkPasswordLength(dto.password);
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
     try {
-      // Nested writes run in one implicit transaction: user + wallet (+ profile for grandmas).
       return await this.prisma.user.create({
         data: {
           email: dto.email,
@@ -64,7 +62,6 @@ export class AuthService {
     }
   }
 
-  // ------------------------------------------------------------------- login
   async login(dto: LoginDto, userAgent?: string): Promise<AuthTokensDto> {
     this.checkPasswordLength(dto.password);
     const found = await this.prisma.user.findUnique({
@@ -79,9 +76,7 @@ export class AuthService {
     return this.prisma.$transaction((tx) => this.issueSession(tx, user, userAgent));
   }
 
-  // ----------------------------------------------------------------- refresh
   async refresh(dto: RefreshDto): Promise<AuthTokensDto> {
-    // 1) Signature first: only a token we really issued gets past this point.
     let claims: RefreshClaims;
     try {
       claims = await this.jwt.verifyAsync<RefreshClaims>(dto.refreshToken, {
@@ -96,7 +91,6 @@ export class AuthService {
       throw new UnauthorizedException(INVALID_REFRESH);
     }
 
-    // 2) The session must exist, not be revoked and not be expired.
     const session = await this.prisma.session.findFirst({
       where: { id: sessionId, userId },
       select: { id: true, refreshTokenHash: true, revokedAt: true, expiresAt: true, user: { select: publicUserSelect } },
@@ -105,7 +99,6 @@ export class AuthService {
       throw new UnauthorizedException('Session is no longer valid.');
     }
 
-    // 3) A valid signature with a different hash means an old (already rotated) token was reused.
     const oldHash = this.hash(dto.refreshToken);
     if (!this.safeEqual(session.refreshTokenHash, oldHash)) {
       await this.revokeSession(session.id);
@@ -117,8 +110,6 @@ export class AuthService {
       throw new ForbiddenException('Account is inactive.');
     }
 
-    // 4) Rotate in place. The WHERE on the old hash makes two parallel refreshes impossible:
-    //    the second one updates 0 rows and is treated as reuse.
     const tokens = await this.signTokens(session.user.id, session.id);
     const swapped = await this.prisma.session.updateMany({
       where: { id: session.id, refreshTokenHash: oldHash, revokedAt: null },
@@ -131,7 +122,6 @@ export class AuthService {
     return this.toResponse(session.user, tokens);
   }
 
-  // ---------------------------------------------------------------- sessions
   async logout(identity: AuthIdentity): Promise<void> {
     await this.revokeSession(identity.sessionId);
   }
@@ -160,15 +150,12 @@ export class AuthService {
     return list.map((s) => ({ ...s, current: s.id === identity.sessionId }));
   }
 
-  // ----------------------------------------------------------------- helpers
   private checkPasswordLength(password: string): void {
-    // bcrypt only reads the first 72 BYTES (an Arabic character is 2 bytes in UTF-8).
     if (Buffer.byteLength(password, 'utf8') > 72) {
       throw new BadRequestException('Password must be at most 72 UTF-8 bytes.');
     }
   }
 
-  /** SHA-256, not bcrypt: bcrypt truncates at 72 bytes and a JWT is much longer than that. */
   private hash(token: string): string {
     return createHash('sha256').update(token).digest('hex');
   }
@@ -186,10 +173,6 @@ export class AuthService {
     });
   }
 
-  /**
-   * The refresh token contains the session id, but the id only exists after the INSERT.
-   * So: create the row with a placeholder, sign, then store the real hash (same transaction).
-   */
   private async issueSession(
     tx: Prisma.TransactionClient,
     user: AuthUserDto,
@@ -216,14 +199,13 @@ export class AuthService {
     const sub = String(userId);
     const sid = String(sessionId);
     const [accessToken, refreshToken] = await Promise.all([
-      // The role is NOT in the token: JwtStrategy reads it from the DB, so changes apply at once.
       this.jwt.signAsync({ sub, sid, typ: 'access' }),
       this.jwt.signAsync(
         { sub, sid, typ: 'refresh' },
         {
           secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
           expiresIn: REFRESH_TOKEN_TTL,
-          jwtid: randomUUID(), // a different token on every rotation, even within the same second
+          jwtid: randomUUID(), 
         },
       ),
     ]);

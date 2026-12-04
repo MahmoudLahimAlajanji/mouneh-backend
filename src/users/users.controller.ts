@@ -68,7 +68,6 @@ export class UsersController {
   }
 
   
-  // ---------- عناوين التوصيل ----------
 
   @Get('addresses')
   @ApiOperation({ summary: 'List my delivery addresses', description: 'Any authenticated user.' })

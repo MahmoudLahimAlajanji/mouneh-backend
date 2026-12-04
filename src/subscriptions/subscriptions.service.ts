@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common'; // [معدّل]
-import { ConfigService } from '@nestjs/config'; // [معدّل]
+import { ConfigService } from '@nestjs/config'; 
 import { PlanType, Prisma, Role, SubscriptionDayStatus, SubscriptionStatus, TransactionType } from '../generated/prisma/client'; // [معدّل]
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { lockUser } from '../common/lock-user';
@@ -10,7 +10,7 @@ import { AdminListSubscriptionsDto } from './dto/admin-list-subscriptions.dto';
 
 export const MEALS_CATEGORY_ID = 3;
 export const LOCK_MS = 24 * 60 * 60 * 1000;
-const DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); // خصم 10% مرة واحدة عند أول اشتراك
+const DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); 
 const PLAN_FEES: Record<PlanType, Prisma.Decimal> = {
   [PlanType.WEEKLY]: new Prisma.Decimal('5.00'),
   [PlanType.MONTHLY]: new Prisma.Decimal('15.00'),
@@ -29,12 +29,11 @@ const utcDay = (date: Date) => new Date(Date.UTC(date.getUTCFullYear(), date.get
 const isLocked = (date: Date, now: Date) => date.getTime() - now.getTime() < LOCK_MS;
 const lineTotal = (lines: { price: Prisma.Decimal; quantity: number }[]) => sumMoney(lines.map((line) => line.price.mul(line.quantity)));
 const money = (value: Prisma.Decimal) => value.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-// [معدّل] الخصم بالوحدة (نفس تقريب priceSources) ليتطابق المحجوز مع مجموع بنود الطلب بالقرش
 const discountedUnit = (price: Prisma.Decimal) => money(price.times(DISCOUNT_FACTOR));
 const discountedTotal = (lines: { price: Prisma.Decimal; quantity: number }[]) =>
   sumMoney(lines.map((line) => discountedUnit(line.price).mul(line.quantity)));
 
-// نهاية فترة الخطة (غير شاملة): أسبوعية = 7 أيام، شهرية = شهر تقويمي
+
 export function planEndDate(start: Date, plan: PlanType): Date {
   const date = new Date(start);
   if (plan === PlanType.WEEKLY) {
@@ -49,8 +48,7 @@ export function planEndDate(start: Date, plan: PlanType): Date {
   return date;
 }
 
-// السعر عند أول تأكيد: مجموع الوجبات - 10% + رسم الخطة. المحجوز لكل يوم = مجموع بنوده بعد الخصم بالوحدة
-export function quote(days: { items: { price: Prisma.Decimal; quantity: number }[] }[], planType: PlanType) { // [معدّل]
+export function quote(days: { items: { price: Prisma.Decimal; quantity: number }[] }[], planType: PlanType) {
   const subtotal = sumMoney(days.map((day) => lineTotal(day.items)));
   const held = days.map((day) => discountedTotal(day.items));
   const mealsTotal = sumMoney(held);
@@ -60,9 +58,7 @@ export function quote(days: { items: { price: Prisma.Decimal; quantity: number }
 
 @Injectable()
 export class SubscriptionsService {
-  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService) {} // [معدّل]
-
-  // يتحقق أن كل الوجبات من فئة Meals ومن جدّات فعّالات، ويثبّت السعر (kept = أسعار الوجبات الموجودة أصلاً في اليوم)
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService) {} 
   private async priceLines(tx: Prisma.TransactionClient, lines: SubscriptionLineDto[], kept?: Map<number, Prisma.Decimal>) {
     const ids = new Set<number>();
     for (const line of lines) {
@@ -78,7 +74,6 @@ export class SubscriptionsService {
     return lines.map(({ itemId, quantity }) => ({ itemId, quantity, price: kept?.get(itemId) ?? prices.get(itemId)! }));
   }
 
-  // حفظ جدول الوجبات حسب اليوم (بدون أي خصم من المحفظة) — الدفع عند confirm
   async create(userId: number, input: CreateSubscriptionDto) {
     const now = new Date();
     const seen = new Set<number>();
@@ -98,9 +93,8 @@ export class SubscriptionsService {
     }
 
     return this.prisma.$transaction(async (tx) => {
-      if (input.addressId != null && !await tx.address.findFirst({ where: { id: input.addressId, userId } })) {
-        throw new NotFoundException('Address not found');
-      }
+      
+    await this.checkAddress(tx, userId, input.addressId, days.map((day) => day.items.map((line) => line.itemId)));
       const priced: { date: Date; items: { itemId: number; quantity: number; price: Prisma.Decimal }[] }[] = [];
       for (const day of days) priced.push({ date: day.date, items: await this.priceLines(tx, day.items) });
       const q = quote(priced, input.planType);
@@ -120,7 +114,6 @@ export class SubscriptionsService {
     });
   }
 
-  // التأكيد + الدفعة الأولى: يُخصم (وجبات - 10% + رسم الخطة) من الرصيد، ويُحجز ثمن الوجبات موزعاً على الأيام
   async confirm(userId: number, id: number) {
     return this.prisma.$transaction(async (tx) => {
       if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
@@ -135,8 +128,10 @@ export class SubscriptionsService {
         throw new ConflictException('A scheduled day is less than 24 hours away; remove it or create a new schedule');
       }
 
+       if (current.addressId == null) throw new ConflictException('The subscription has no address; create a new schedule with one.');
+      await this.checkAddress(tx, userId, current.addressId, current.days.map((day) => day.items.map((line) => line.itemId)));
       const q = quote(current.days, current.planType);
-      // [معدّل] خصم ذري: الشرط balance >= total داخل الـ UPDATE نفسه
+      
       const wallet = await tx.wallet.upsert({ where: { userId }, create: { userId }, update: {}, select: { id: true } });
       const debited = await tx.wallet.updateMany({
         where: { id: wallet.id, balance: { gte: q.total } },
@@ -147,7 +142,7 @@ export class SubscriptionsService {
         { walletId: wallet.id, type: TransactionType.HOLD, amount: q.mealsTotal, note: `Subscription #${id} meals (10% first-subscription discount applied)` },
         { walletId: wallet.id, type: TransactionType.PAYMENT, amount: q.fee, note: `Subscription #${id} ${current.planType} plan fee` },
       ] });
-      // [معدّل] رسم الخطة يُودَع في محفظة الأدمن
+      
       const admin = await tx.user.findFirst({
         where: { email: this.config.get<string>('ADMIN_EMAIL'), role: Role.ADMIN, isActive: true }, select: { id: true },
       });
@@ -172,11 +167,11 @@ export class SubscriptionsService {
     });
   }
 
-  // معاينة فرق السعر (save=false) أو حفظ التعديل مع الخصم/الاسترداد من المحفظة في نفس المعاملة (save=true)
   private changeDay(userId: number, id: number, dayId: number, input: UpdateSubscriptionDayDto, save: boolean) {
     return this.prisma.$transaction(async (tx) => {
       if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
-      const sub = await tx.subscription.findFirst({ where: { id, userId }, select: { status: true, planType: true } });
+
+      const sub = await tx.subscription.findFirst({ where: { id, userId }, select: { status: true, planType: true, addressId: true } })
       if (!sub) throw new NotFoundException('Subscription not found');
       if (sub.status !== SubscriptionStatus.PENDING && sub.status !== SubscriptionStatus.ACTIVE) {
         throw new ConflictException('Subscription cannot be edited');
@@ -188,9 +183,8 @@ export class SubscriptionsService {
       if (confirmed && isLocked(day.date, new Date())) {
         throw new ConflictException('Meals can be changed up to 24 hours before the scheduled day');
       }
-
+     if (sub.addressId != null) await this.checkAddress(tx, userId, sub.addressId, [input.items.map((line) => line.itemId)]);
       const lines = await this.priceLines(tx, input.items, new Map(day.items.map(({ itemId, price }) => [itemId, price])));
-      // [معدّل] الفرق = (المجموع الجديد - القديم) بعد خصم الـ 10% لكل وحدة، ليبقى متطابقاً مع المحجوز؛ قبل التأكيد لا يوجد أثر على المحفظة
       let effect = confirmed ? discountedTotal(lines).minus(discountedTotal(day.items)) : new Prisma.Decimal(0);
       if (effect.lt(0)) effect = Prisma.Decimal.max(effect, day.heldAmount.negated());
       const wallet = await tx.wallet.upsert({ where: { userId }, create: { userId }, update: {}, select: { id: true, balance: true } });
@@ -212,7 +206,7 @@ export class SubscriptionsService {
       await tx.subscriptionDayItem.createMany({ data: lines.map((line) => ({ ...line, dayId })) });
       if (confirmed && !effect.isZero()) {
         const amount = effect.abs();
-        // [معدّل] الخصم ذري، والاسترداد عادي
+        
         if (effect.gt(0)) {
           const ok = await tx.wallet.updateMany({
             where: { id: wallet.id, balance: { gte: amount } },
@@ -253,7 +247,7 @@ export class SubscriptionsService {
     return this.changeDay(userId, id, dayId, input, true);
   }
 
-  // إلغاء يوم واحد قبل 24 ساعة: يعود المبلغ المحجوز لهذا اليوم إلى رصيد المحفظة (رسم الخطة لا يُسترد)
+  
   async cancelDay(userId: number, id: number, dayId: number) {
     return this.prisma.$transaction(async (tx) => {
       if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
@@ -331,7 +325,7 @@ export class SubscriptionsService {
     return row;
   }
 
-  // إلغاء الاشتراك: تُلغى الأيام التي بقي عليها 24 ساعة فأكثر ويُرد محجوزها، أما ما دونها فتُسوّيه المهمة
+  
   async cancel(userId: number, id: number) {
     return this.prisma.$transaction(async (tx) => {
       if (!await lockUser(tx, userId)) throw new NotFoundException('User not found');
@@ -359,4 +353,28 @@ export class SubscriptionsService {
       return tx.subscription.findUniqueOrThrow({ where: { id }, include: detailInclude });
     });
   }
+
+    
+  private async checkAddress(tx: Prisma.TransactionClient, userId: number, addressId: number, days: number[][]) {
+       const customer = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { phone: true } });
+     if (!customer.phone) throw new BadRequestException('Add a phone number to your profile before subscribing.');
+     
+    const address = await tx.address.findFirst({ where: { id: addressId, userId }, select: { country: true } });
+    if (!address) throw new NotFoundException('Address not found');
+    const country = address.country.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(country)) {
+      throw new BadRequestException('The address country must be a 2-letter ISO code. Update the address first.');
+    }
+    if (country === this.config.get<string>('LOCAL_COUNTRY_CODE', 'SY')) return;
+    for (const itemIds of days) {
+      const items = await tx.item.findMany({ where: { id: { in: itemIds } }, select: { isShippable: true, grandMotherId: true } });
+      if (items.some((item) => !item.isShippable)) {
+        throw new ConflictException('One or more meals cannot be shipped internationally. See GET /api/items/shippable.');
+      }
+      if (new Set(items.map((item) => item.grandMotherId)).size > 1) {
+        throw new ConflictException('International orders must contain meals from a single grandma per day.');
+      }
+    }
+  }
+
 }

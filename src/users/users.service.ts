@@ -1,6 +1,6 @@
 import * as bcrypt from 'bcrypt';
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, Role } from '../generated/prisma/client';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, Role, SubscriptionStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
@@ -8,8 +8,11 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import {removeCloudinaryUrl, type UploadFile, uploadUrl } from '../common/uploads';
 import { CreateGrandmaDto } from './dto/create-grandma.dto';
 import { BCRYPT_ROUNDS } from '../auth/auth.constants';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { boxesKey, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
+import type { Cache } from 'cache-manager';
 
-// passwordHash لا يظهر في أي رد
+
 const userSelect = {
   id: true,
   email: true,
@@ -23,9 +26,11 @@ const userSelect = {
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+   constructor(
+   private prisma: PrismaService,
+   @Inject(CACHE_MANAGER) private readonly cache: Cache,
+ ) {}
 
-  // ---------- الملف الشخصي ----------
 
     async getMe(userId: number) {
     const user = await this.prisma.user.findUnique({
@@ -70,7 +75,7 @@ async uploadAvatar(userId: number, file: UploadFile) {
         update: { avatarUrl },
       });
     } catch (error) {
-      await this.removeFile(avatarUrl); // لا نترك الصورة الجديدة يتيمة على القرص
+      await this.removeFile(avatarUrl); 
       throw error;
     }
 
@@ -78,7 +83,6 @@ async uploadAvatar(userId: number, file: UploadFile) {
     return { avatarUrl };
   }
 
-  // ---------- عناوين التوصيل ----------
 
   listAddresses(userId: number) {
     return this.prisma.address.findMany({
@@ -95,7 +99,6 @@ async uploadAvatar(userId: number, file: UploadFile) {
 
   createAddress(userId: number, dto: CreateAddressDto) {
     return this.prisma.$transaction(async (tx) => {
-      // أول عنوان للمستخدم يصبح افتراضياً تلقائياً
       const count = await tx.address.count({ where: { userId } });
       const isDefault = count === 0 || dto.isDefault === true;
 
@@ -145,10 +148,12 @@ async uploadAvatar(userId: number, file: UploadFile) {
     await this.prisma.$transaction(async (tx) => {
       const address = await tx.address.findFirst({ where: { id, userId }, select: { id: true, isDefault: true } });
       if (!address) throw new NotFoundException('Address not found');
-
+       const inUse = await tx.subscription.count({
+   where: { addressId: id, status: { in: [SubscriptionStatus.PENDING, SubscriptionStatus.ACTIVE] } },
+     });
+    if (inUse) throw new ConflictException('This address is used by an active subscription. Cancel the subscription first.');
       await tx.address.delete({ where: { id } });
 
-      // إذا حُذف العنوان الافتراضي نجعل أحدث عنوان متبقٍ هو الافتراضي
       if (address.isDefault) {
         const next = await tx.address.findFirst({
           where: { userId },
@@ -160,7 +165,6 @@ async uploadAvatar(userId: number, file: UploadFile) {
     });
   }
 
-  // ---------- المدير: إدارة المستخدمين ----------
 
   async findAll({ page, limit, search, role, isActive }: ListUsersQueryDto) {
     const where = {
@@ -211,16 +215,18 @@ async uploadGrandmaAvatar(id: number, file: UploadFile) {
     if (!user) throw new NotFoundException('User not found');
     if (user.role === Role.ADMIN) throw new ForbiddenException('Admin accounts cannot be banned');
 
-    return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.user.update({ where: { id }, data: { isActive }, select: userSelect });
-      if (!isActive) {
-        await tx.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
-      }
-      return updated;
-    });
+     const updated = await this.prisma.$transaction(async (tx) => {
+   const result = await tx.user.update({ where: { id }, data: { isActive }, select: userSelect });
+   if (!isActive) {
+     await tx.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+   }
+   return result;
+ });
+ 
+ await invalidateCatalog(this.cache, [boxesKey, grandmaOfMonthKey]);
+ return updated;
   }
 
-  // ---------- مساعد ----------
 
     async createGrandma(dto: CreateGrandmaDto) {
     if (Buffer.byteLength(dto.password, 'utf8') > 72) {

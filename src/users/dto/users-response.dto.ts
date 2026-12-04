@@ -1,4 +1,4 @@
-import { AuthUserDto } from '../../auth/dto/auth-response.dto';
+import { AuthUserDto } from '../../auth/dto/AuthUserDto.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProfileResponseDto {

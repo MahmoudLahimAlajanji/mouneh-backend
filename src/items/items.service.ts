@@ -5,7 +5,7 @@ import type { Cache } from 'cache-manager';
 import { boxesKey, catalogKeys, grandmaOfMonthKey, invalidateCatalog } from '../common/catalog/cache';
 import { removeCloudinaryUrl, requireUploadedImage, uploadUrl, type UploadFile } from '../common/uploads';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/item.dto';
+import { CreateItemDto, ItemQueryDto, UpdateItemDto } from './dto/CreateItemDto.dto';
 import { AuthIdentity } from '../common/decorators/current-user.decorator';
 
 const itemInclude = {
@@ -29,6 +29,7 @@ export class ItemsService {
   const { page, limit, skip, categoryId, season, grandMotherId, isShippable, search, sortBy, sortOrder } = query;
   const where: Prisma.ItemWhereInput = {
     categoryId, season, grandMotherId, isShippable,
+    grandMother: { isActive: true },
     name: search ? { contains: search, mode: 'insensitive' } : undefined,
   };
   const [data, total] = await this.prisma.$transaction([
@@ -39,7 +40,9 @@ export class ItemsService {
 }
 
 async get(id: number) {
-  return withNames(await this.prisma.item.findUniqueOrThrow({ where: { id }, include: itemInclude }));
+   return withNames(await this.prisma.item.findUniqueOrThrow({
+   where: { id, grandMother: { isActive: true } }, include: itemInclude,
+ }));
 }
 
 private async requireActiveGrandma(id: number) {

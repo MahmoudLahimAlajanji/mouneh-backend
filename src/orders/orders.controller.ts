@@ -9,7 +9,7 @@ import {
   ListOrdersDto,
   RecordCardPaymentDto,
   UpdateOrderStatusDto,
-} from './dto/order.dto';
+} from './dto/CreateOrderDto.dto';
 import { OrdersService } from './orders.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 

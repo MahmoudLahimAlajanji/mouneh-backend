@@ -10,7 +10,6 @@ const walletSelect = { id: true, balance: true, heldBalance: true, updatedAt: tr
 export class WalletService {
   constructor(private prisma: PrismaService) {}
 
-  // يرجع محفظة المستخدم، وينشئها إذا لم تكن موجودة (زبون / جدّة / مدير)
   getMine(userId: number) {
     return this.prisma.wallet.upsert({
       where: { userId },
@@ -41,7 +40,7 @@ export class WalletService {
     return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
   }
 
-  // شحن رصيد الزبون: زيادة الرصيد + سجل حركة، إما يتمّان معاً أو لا يتم أيٌّ منهما
+  
   deposit(userId: number, dto: DepositDto) {
     return this.prisma.$transaction(async (tx) => {
       const wallet = await tx.wallet.upsert({

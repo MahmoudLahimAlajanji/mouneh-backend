@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 
 export const MAX_DATABASE_INT = 2_147_483_647;
@@ -8,6 +8,11 @@ export const SPECIAL_ORDER_DISCOUNT = new Prisma.Decimal('1');
 export const EVENT_CANCEL_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 export const isCancellableBefore = (date: Date | null | undefined, now = new Date()): boolean =>
   !date || date.getTime() - now.getTime() >= EVENT_CANCEL_WINDOW_MS;
+
+
+export const PAID_CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const isWithinPaidCancelWindow = (createdAt: Date, now = new Date()): boolean =>
+  now.getTime() - createdAt.getTime() < PAID_CANCEL_WINDOW_MS;
 
 
 type CatalogComponent = {
@@ -43,7 +48,6 @@ export function priceLine(
   let cumulativeWeight = new Prisma.Decimal(0);
   let allocated = new Prisma.Decimal(0);
 
-  // Round running totals so any fractional cents reconcile to the maker share.
   const components = catalogComponents.map(({ weight, ...component }) => {
     cumulativeWeight = cumulativeWeight.plus(totalWeight.isZero() ? component.quantity : weight);
     const cumulativePayout = makerAmount.times(cumulativeWeight)

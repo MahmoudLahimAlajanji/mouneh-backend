@@ -26,7 +26,7 @@ import {  boxesKey, invalidateCatalog } from '../common/catalog/cache';
 import { AuthIdentity } from '../common/decorators/current-user.decorator';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateOrderDto, DeliverOrderDto, ListOrdersDto, UpdateOrderStatusDto } from './dto/order.dto';
+import { CreateOrderDto, DeliverOrderDto, ListOrdersDto, UpdateOrderStatusDto } from './dto/CreateOrderDto.dto';
 import {
   countInventory,
   MAX_DATABASE_INT,
@@ -34,15 +34,16 @@ import {
   PricedLine,
   sumMoney,
   isCancellableBefore,
+  isWithinPaidCancelWindow,
 } from './orders.accounting';
 
 type LineSource = { itemId?: number; boxId?: number; quantity: number; unitPrice?: Prisma.Decimal };
 type InventoryLine = Pick<PricedLine, 'boxId' | 'quantity' | 'components'>;
 
-const maxOrderTotal = '99999999.99'; // Order.total / Payment.amount = Decimal(10,2)
-const maxWalletMoney = '9999999999.99'; // Wallet.balance / heldBalance = Decimal(12,2)
+const maxOrderTotal = '99999999.99'; 
+const maxWalletMoney = '9999999999.99'; 
 const MAX_OPEN_UNPAID_ORDERS = 10;
-const CART_DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); // خصم 10% على أيام الاشتراك فقط
+const CART_DISCOUNT_FACTOR = new Prisma.Decimal('0.90'); 
 
 const orderSelect = {
   id: true,
@@ -147,20 +148,10 @@ export class OrdersService {
         });
         const sources = await this.resolveSources(tx, userId, dto);
         
-        // السعر الذي حدده الأدمن في العرض المقبول هو السعر النهائي، بدون أي خصم إضافي
         const lines = await this.priceSources(tx, sources, true);
         const delivery = await this.resolveDelivery(tx, userId, customer, dto, lines);
 
-           if (delivery.method === DeliveryMethod.INTERNATIONAL) {
-          const itemIds = [...new Set(lines.flatMap((line) => line.components.map((c) => c.itemId)))];
-          const blocked = await tx.item.count({ where: { id: { in: itemIds }, isShippable: false } });
-          if (blocked) throw new ConflictException('One or more items cannot be shipped internationally.');
-        }
-                  const makers = new Set(lines.flatMap((line) => line.components.map((c) => c.grandMotherId)));
-          if (makers.size > 1) {
-            throw new ConflictException('International orders must contain products from a single grandma.');
-          }
-         
+        await this.assertInternationalAllowed(tx, delivery.method, lines);
 
         const total = sumMoney(lines.map((line) => line.total)).plus(delivery.shippingCost);
         if (total.gt(maxOrderTotal)) throw new BadRequestException('The order total exceeds the supported amount.');
@@ -186,8 +177,6 @@ export class OrdersService {
                 deliverOn: dto.giftOption.deliverOn ? new Date(dto.giftOption.deliverOn) : undefined,
               },
             } : undefined,
-            // الدفع بالمحفظة: يُحجز المبلغ في نفس المعاملة (وإلا تُلغى كلها)، لذلك تُنشأ الدفعة PAID مباشرة
-            // فتكون الاستجابة مطابقة لما في قاعدة البيانات
             payment: {
               create: {
                 method: dto.paymentMethod,
@@ -207,7 +196,6 @@ export class OrdersService {
         }
 
         if (isWallet) {
-          // يرمي ConflictException عند عدم كفاية الرصيد فتُلغى المعاملة بالكامل
           await this.holdWallet(tx, userId, order.id, total);
         }
 
@@ -217,7 +205,6 @@ export class OrdersService {
       if (result.created) {
         await this.invalidateBoxCounters(result.order.items);
         this.notifications.notify(userId, 'order.created', { orderId: result.order.id, status: result.order.status });
-        // الدفع بالمحفظة أو عند الاستلام مؤكد فوراً؛ الدفع بالبطاقة يُنبَّه له بعد تأكيد الدفع
         if (dto.paymentMethod !== PaymentMethod.CARD) void this.notifyMakers(result.order.id);
       }
       return result.order;
@@ -338,7 +325,6 @@ export class OrdersService {
     return result.order;
   }
 
-    /** من فوترة الاشتراك، داخل نفس المعاملة: يحوّل المحجوز ليوم الاشتراك إلى طلب SUBSCRIPTION مدفوع بالمحفظة. */
   async createSubscriptionOrder(
     tx: Prisma.TransactionClient,
     sub: { id: number; userId: number; addressId: number | null },
@@ -357,10 +343,9 @@ export class OrdersService {
     if (!total.equals(day.heldAmount)) {
       throw new ConflictException('The held amount does not match the day total.');
     }
-    const resolved = await this.resolveDelivery(tx, sub.userId, customer, {
-      addressId: sub.addressId ?? undefined,
-      delivery: sub.addressId ? undefined : { pickup: true },
-    }, lines);
+    if (!sub.addressId) throw new ConflictException('The subscription address is missing.');
+    const resolved = await this.resolveDelivery(tx, sub.userId, customer, { addressId: sub.addressId }, lines);
+    await this.assertInternationalAllowed(tx, resolved.method, lines);
     const delivery = { ...resolved, shippingCost: new Prisma.Decimal(0) }; 
     await this.changeInventory(tx, lines, 'reserve');
     return tx.order.create({
@@ -407,7 +392,11 @@ export class OrdersService {
       if (!isAdmin && !system && eventDate && !beforeCutoff) {
         throw new ConflictException('Event and gift orders can only be cancelled up to 3 days before the date.');
       }
+      const withinPaidWindow = order.orderType === OrderType.NORMAL && !eventDate
+        && order.status === OrderStatus.PAID && order.payment?.status === PaymentStatus.PAID
+        && isWithinPaidCancelWindow(order.createdAt);
       const canCancel = order.status === OrderStatus.PENDING
+        || withinPaidWindow
         || ((isAdmin || (Boolean(eventDate) && beforeCutoff))
           && (order.status === OrderStatus.PAID || order.status === OrderStatus.PREPARING));
       if (!canCancel || !order.payment || !order.delivery) {
@@ -422,13 +411,18 @@ export class OrdersService {
       const lines = await this.rebuildLines(tx, order.items);
       await this.changeInventory(tx, lines, 'release');
       const isWallet = order.payment.method === PaymentMethod.WALLET;
+      const wasPaid = order.payment.status === PaymentStatus.PAID;
       if (isWallet) {
         const wallet = await this.clearHold(tx, order.userId, order.total, true);
         await tx.walletTransaction.create({ data: {
           walletId: wallet.id, orderId: id, type: TransactionType.REFUND, amount: order.total,
         } });
+      } else if (wasPaid) {
+        const walletId = await this.creditWallet(tx, order.userId, order.total);
+        await tx.walletTransaction.create({ data: {
+          walletId, orderId: id, type: TransactionType.REFUND, amount: order.total, note: 'Refund to wallet',
+        } });
       }
-      const wasPaid = order.payment.status === PaymentStatus.PAID;
       await tx.payment.update({ where: { orderId: id }, data: {
         status: isWallet || wasPaid ? PaymentStatus.REFUNDED : PaymentStatus.FAILED,
       } });
@@ -644,6 +638,17 @@ export class OrdersService {
     });
   }
 
+  private async assertInternationalAllowed(tx: Prisma.TransactionClient, method: DeliveryMethod, lines: PricedLine[]) {
+    if (method !== DeliveryMethod.INTERNATIONAL) return;
+    const components = lines.flatMap((line) => line.components);
+    const itemIds = [...new Set(components.map((c) => c.itemId))];
+    const blocked = await tx.item.count({ where: { id: { in: itemIds }, isShippable: false } });
+    if (blocked) throw new ConflictException('One or more items cannot be shipped internationally. See GET /api/items/shippable.');
+    if (new Set(components.map((c) => c.grandMotherId)).size > 1) {
+      throw new ConflictException('International orders must contain products from a single grandma.');
+    }
+  }
+
   private async resolveDelivery(
     tx: Prisma.TransactionClient,
     userId: number,
@@ -804,7 +809,6 @@ export class OrdersService {
     if (!changed.count) throw new ConflictException('The order status changed. Refresh and retry.');
   }
 
-  // إشعار لكل جدّة عندها منتج (مباشر أو داخل صندوق) في الطلب
     async notifyMakers(orderId: number): Promise<void> {
     try {
       const rows = await this.prisma.orderItem.findMany({
@@ -823,7 +827,6 @@ export class OrdersService {
         this.notifications.notify(makerId, 'order.incoming', { orderId, message: `وصلك طلب جديد رقم #${orderId}` });
       }
     } catch {
-      // الإشعار لا يجب أن يفشل الطلب نفسه
     }
   }
 
@@ -881,7 +884,6 @@ export class OrdersService {
     };
     const where: Prisma.OrderWhereInput = {
       id: orderId,
-      // الطلبات المُسلَّمة تبقى ظاهرة للجدّة حتى لو تغيّر تركيب الصندوق لاحقاً (المرجع: حركات RELEASE)
       OR: [
         { items: { some: mine } },
         { walletTransactions: { some: { type: TransactionType.RELEASE, wallet: { userId: grandmaId } } } },
@@ -912,7 +914,6 @@ export class OrdersService {
     const data = await Promise.all(orders.map(async (order) => {
       const lines = await this.rebuildLines(this.prisma, order.items);
       const own = lines.flatMap((l) => l.components.filter((c) => c.grandMotherId === grandmaId));
-      // بعد التسليم الأرباح الفعلية = مجموع حركات RELEASE (لا تتأثر بتعديل الصندوق أو الأسعار لاحقاً)
       const earnings = order.status === OrderStatus.DELIVERED
         ? sumMoney((await this.prisma.walletTransaction.findMany({
           where: { orderId: order.id, type: TransactionType.RELEASE, wallet: { userId: grandmaId } },
