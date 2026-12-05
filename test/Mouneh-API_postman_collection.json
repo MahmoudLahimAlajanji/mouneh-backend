@@ -9492,7 +9492,9 @@
                     "exec": [
                       "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                       "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderWalletId\", String(v)); } catch (e) {}"
+                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderWalletId\", String(v)); } catch (e) {}",
+                      "pm.test(\"Wallet order is created already PAID (not PENDING)\", () => pm.expect(j.status).to.eql(\"PAID\"));",
+                      "pm.test(\"Wallet payment is PAID with method WALLET\", () => { pm.expect(j.payment.method).to.eql(\"WALLET\"); pm.expect(j.payment.status).to.eql(\"PAID\"); });"
                     ]
                   }
                 }
@@ -9546,7 +9548,8 @@
                     "exec": [
                       "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                       "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderCodId\", String(v)); } catch (e) {}"
+                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderCodId\", String(v)); } catch (e) {}",
+                      "pm.test(\"CASH_ON_DELIVERY order stays PENDING until paid/confirmed\", () => { pm.expect(j.status).to.eql(\"PENDING\"); pm.expect(j.payment.status).to.eql(\"PENDING\"); });"
                     ]
                   }
                 }
@@ -9600,7 +9603,8 @@
                     "exec": [
                       "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                       "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderCardId\", String(v)); } catch (e) {}"
+                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderCardId\", String(v)); } catch (e) {}",
+                      "pm.test(\"CARD order stays PENDING until paid/confirmed\", () => { pm.expect(j.status).to.eql(\"PENDING\"); pm.expect(j.payment.status).to.eql(\"PENDING\"); });"
                     ]
                   }
                 }
@@ -9654,7 +9658,8 @@
                     "exec": [
                       "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                       "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderGiftId\", String(v)); } catch (e) {}"
+                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderGiftId\", String(v)); } catch (e) {}",
+                      "pm.test(\"CASH_ON_DELIVERY order stays PENDING until paid/confirmed\", () => { pm.expect(j.status).to.eql(\"PENDING\"); pm.expect(j.payment.status).to.eql(\"PENDING\"); });"
                     ]
                   }
                 }
@@ -9708,7 +9713,8 @@
                     "exec": [
                       "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                       "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderPickupId\", String(v)); } catch (e) {}"
+                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderPickupId\", String(v)); } catch (e) {}",
+                      "pm.test(\"CASH_ON_DELIVERY order stays PENDING until paid/confirmed\", () => { pm.expect(j.status).to.eql(\"PENDING\"); pm.expect(j.payment.status).to.eql(\"PENDING\"); });"
                     ]
                   }
                 }
@@ -9762,7 +9768,8 @@
                     "exec": [
                       "pm.test(\"Status is one of [201, 409]\", () => pm.expect([201, 409]).to.include(pm.response.code));",
                       "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderIntlId\", String(v)); } catch (e) {}"
+                      "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderIntlId\", String(v)); } catch (e) {}",
+                      "if (pm.response.code === 201) pm.test(\"International wallet order is PAID\", () => pm.expect(j.status).to.eql(\"PAID\"));"
                     ]
                   }
                 }
@@ -11178,7 +11185,9 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "let lj = {}; try { lj = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"Every returned order is PENDING\", () => (lj.data || []).forEach(o => pm.expect(o.status).to.eql(\"PENDING\")));"
                     ]
                   }
                 }
@@ -11212,6 +11221,54 @@
                     }
                   ]
                 }
+              }
+            },
+            {
+              "name": "List my orders - filter status=PAID (wallet order is included)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "let lj = {}; try { lj = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"Every returned order is PAID\", () => (lj.data || []).forEach(o => pm.expect(o.status).to.eql(\"PAID\")));",
+                      "pm.test(\"Wallet order from 11.1 is in the PAID list\", () => pm.expect((lj.data || []).map(o => String(o.id))).to.include(pm.collectionVariables.get(\"orderWalletId\")));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/orders?status=PAID",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "PAID"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "Wallet orders are PAID from creation, so the order created in 11.1 must appear here."
               }
             },
             {
@@ -11383,7 +11440,9 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "let gj = {}; try { gj = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"Wallet order is PAID\", () => pm.expect(gj.status).to.eql(\"PAID\"));"
                     ]
                   }
                 }
@@ -11747,10 +11806,10 @@
           ]
         },
         {
-          "name": "11.4 Admin workflow - wallet order (PENDING > PAID > PREPARING > SHIPPED > DELIVERED)",
+          "name": "11.4 Admin workflow - wallet order (PAID at creation > PREPARING > SHIPPED > DELIVERED)",
           "item": [
             {
-              "name": "Status - skip a step (SHIPPED from PENDING) -> 409",
+              "name": "Status - skip a step (SHIPPED from PAID) -> 409",
               "event": [
                 {
                   "listen": "test",
@@ -11912,14 +11971,16 @@
               }
             },
             {
-              "name": "Status -> PAID",
+              "name": "Status -> PAID (wallet order is already PAID, returns unchanged) -> 200",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "let sj = {}; try { sj = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"Order is PAID\", () => pm.expect(sj.status).to.eql(\"PAID\"));"
                     ]
                   }
                 }
@@ -12081,7 +12142,9 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "let pj = {}; try { pj = pm.response.json(); } catch (e) {}",
+                      "pm.test(\"Order is PREPARING\", () => pm.expect(pj.status).to.eql(\"PREPARING\"));"
                     ]
                   }
                 }
@@ -12491,7 +12554,8 @@
                 }
               }
             }
-          ]
+          ],
+          "description": "Orders paid from the wallet are created as PAID in the same transaction that holds the funds, so the workflow starts at PAID. If the wallet balance is insufficient the whole order is rolled back (409) and no order exists."
         },
         {
           "name": "11.5 Admin workflow - cash on delivery",
@@ -15135,7 +15199,8 @@
                 "exec": [
                   "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                   "let j = {}; try { j = pm.response.json(); } catch (e) {}",
-                  "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderSpecialId\", String(v)); } catch (e) {}"
+                  "try { const v = (j.id); if (v !== undefined && v !== null) pm.collectionVariables.set(\"orderSpecialId\", String(v)); } catch (e) {}",
+                  "pm.test(\"Special order paid from wallet is PAID\", () => pm.expect(j.status).to.eql(\"PAID\"));"
                 ]
               }
             }

@@ -202,6 +202,7 @@ export class OrdersService {
             subscriptionId: dto.subscriptionId ?? undefined,
             specialOrderRequestId: dto.specialOrderRequestId ?? undefined,
             orderType: dto.orderType,
+            status: isWallet ? OrderStatus.PAID : OrderStatus.PENDING,
             notes: dto.notes?.trim(),
             total,
             idempotencyKey: key,
