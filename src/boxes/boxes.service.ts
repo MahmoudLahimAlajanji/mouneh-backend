@@ -25,6 +25,9 @@ const boxCatalog = {
       },
     },
   },
+  voiceMessage: {
+    select: { id: true, title: true, audioUrl: true },
+  },
 } satisfies Prisma.BoxInclude;
 
 function serializeBox(box: Prisma.BoxGetPayload<{ include: typeof boxCatalog }>) {
