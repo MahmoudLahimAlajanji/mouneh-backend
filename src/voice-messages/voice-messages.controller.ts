@@ -44,7 +44,6 @@ export class VoiceMessagesController {
       properties: {
         file: { type: 'string', format: 'binary', description: 'Audio file (mp3, mpeg, wav, ogg, mp4 or m4a), max 10 MB.' },
         title: { type: 'string', example: 'A message from Um Ahmad', maxLength: 120 },
-        durationSec: { type: 'integer', example: 45, description: 'Audio duration in seconds.' },
         grandmaId: { type: 'integer', example: 3, description: 'Admin only: the grandma this message belongs to.' },
       },
     },
