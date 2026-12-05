@@ -68,8 +68,45 @@ const orderSelect = {
 
 const orderWithUserSelect = {
   ...orderSelect,
+    items: {
+    orderBy: { id: 'asc' },
+    select: {
+      ...orderSelect.items.select,
+      item: { select: { category: { select: { type: true } } } },
+      box: {
+        select: {
+          boxItems: {
+            orderBy: { itemId: 'asc' },
+            select: { quantity: true, item: { select: { name: true, category: { select: { type: true } } } } },
+          },
+        },
+      },
+    },
+  },
   user: { select: { id: true, fullName: true, email: true, phone: true } },
 } satisfies Prisma.OrderSelect;
+
+type DetailLine = {
+  itemId: number | null; boxId: number | null; itemName: string;
+  item: { category: { type: string } } | null;
+  box: { boxItems: { quantity: number; item: { name: string; category: { type: string } } }[] } | null;
+};
+
+function withNames<T extends { items: DetailLine[] }>(order: T) {
+  return {
+    ...order,
+    items: order.items.map(({ itemId: _itemId, boxId, itemName, item, box, ...line }) => ({
+      ...line,
+      type: boxId ? 'BOX' : 'ITEM',
+      name: itemName,
+      categoryName: item?.category.type ?? null,
+      boxItems: box?.boxItems.map(({ item: { name, category }, quantity }) => ({
+        name, quantity, categoryName: category.type,
+      })) ?? null,
+    })),
+  };
+}
+
 
 const nextStatus = {
   [OrderStatus.PAID]: OrderStatus.PENDING,
@@ -110,7 +147,7 @@ export class OrdersService {
         select: orderWithUserSelect,
       }),
       this.prisma.order.count({ where }),
-    ]).then(([data, total]) => ({ data, total, page: query.page, limit: query.limit }));
+    ]).then(([data, total]) => ({ data: data.map(withNames), total, page: query.page, limit: query.limit }));
   }
 
   async get(identity: AuthIdentity, id: number) {
@@ -119,7 +156,7 @@ export class OrdersService {
       select: orderWithUserSelect,
     });
     if (!order) throw new NotFoundException('Order not found.');
-    return order;
+    return withNames(order);
   }
   async create(userId: number, dto: CreateOrderDto) {
     this.checkCreateInput(dto);
