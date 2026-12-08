@@ -2342,7 +2342,8 @@ export const OrderItemScalarFieldEnum = {
   unitPrice: 'unitPrice',
   quantity: 'quantity',
   total: 'total',
-  platformFee: 'platformFee'
+  platformFee: 'platformFee',
+  size: 'size'
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
@@ -2630,6 +2631,20 @@ export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'OrderStatus[]'
  */
 export type ListEnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ItemSize'
+ */
+export type EnumItemSizeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ItemSize'>
+    
+
+
+/**
+ * Reference to a field of type 'ItemSize[]'
+ */
+export type ListEnumItemSizeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ItemSize[]'>
     
 
 

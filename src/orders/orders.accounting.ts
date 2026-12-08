@@ -1,5 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client';
+import { ItemSize, Prisma } from '../generated/prisma/client';
+
+export const SIZE_MULTIPLIER: Record<ItemSize, Prisma.Decimal> = {
+  SMALL: new Prisma.Decimal('1'),
+  LARGE: new Prisma.Decimal('1.2'),
+  XLARGE: new Prisma.Decimal('1.4'),
+};
 
 export const MAX_DATABASE_INT = 2_147_483_647;
 export const PLATFORM_FEE_RATE = '0.20'; 
@@ -28,6 +34,7 @@ export type OrderComponent = Omit<CatalogComponent, 'weight'> & { payout: string
 export type PricedLine = {
   itemId?: number;
   boxId?: number;
+  size?: ItemSize;
   itemName: string;
   unitPrice: Prisma.Decimal;
   quantity: number;

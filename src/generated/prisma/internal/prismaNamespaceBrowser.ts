@@ -328,7 +328,8 @@ export const OrderItemScalarFieldEnum = {
   unitPrice: 'unitPrice',
   quantity: 'quantity',
   total: 'total',
-  platformFee: 'platformFee'
+  platformFee: 'platformFee',
+  size: 'size'
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]

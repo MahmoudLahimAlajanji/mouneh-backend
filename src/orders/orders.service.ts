@@ -11,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   DeliveryMethod,
   DeliveryStatus,
+  ItemSize, // SIZE
   OrderStatus,
   OrderType,
   PaymentMethod,
@@ -35,9 +36,10 @@ import {
   sumMoney,
   isCancellableBefore,
   isWithinPaidCancelWindow,
+  SIZE_MULTIPLIER, // SIZE
 } from './orders.accounting';
 
-type LineSource = { itemId?: number; boxId?: number; quantity: number; unitPrice?: Prisma.Decimal };
+type LineSource = { itemId?: number; boxId?: number; quantity: number; unitPrice?: Prisma.Decimal; size?: ItemSize }; // SIZE
 type InventoryLine = Pick<PricedLine, 'boxId' | 'quantity' | 'components'>;
 
 const maxOrderTotal = '99999999.99'; 
@@ -59,7 +61,7 @@ const orderSelect = {
   updatedAt: true,
   items: {
     orderBy: { id: 'asc' },
-    select: { id: true, itemId: true, boxId: true, itemName: true, unitPrice: true, quantity: true, total: true },
+    select: { id: true, itemId: true, boxId: true, itemName: true, unitPrice: true, quantity: true, total: true, size: true }, // SIZE
   },
   giftOption: true,
   payment: true,
@@ -541,7 +543,9 @@ export class OrdersService {
       if (Boolean(line.itemId) === Boolean(line.boxId)) {
         throw new BadRequestException('An order line must reference exactly one item or box.');
       }
-      const key = line.itemId ? `item:${line.itemId}` : `box:${line.boxId}`;
+      // SIZE: الحجم للمنتجات فقط، ونفس المنتج بحجمين مختلفين = سطرين منفصلين
+      if (line.boxId && line.size) throw new BadRequestException('Size applies to items only, not boxes.');
+      const key = line.itemId ? `item:${line.itemId}:${line.size ?? ItemSize.SMALL}` : `box:${line.boxId}`;
       if (keys.has(key)) throw new BadRequestException('Combine duplicate quantities into a single order line.');
       keys.add(key);
     }
@@ -550,6 +554,7 @@ export class OrdersService {
   private fingerprint(dto: CreateOrderDto): string {
     const items = (dto.items ?? []).map((line) => ({
       itemId: line.itemId ?? null, boxId: line.boxId ?? null, quantity: line.quantity,
+      size: line.itemId ? (line.size ?? ItemSize.SMALL) : null, // SIZE
     })).sort((first, second) => JSON.stringify(first).localeCompare(JSON.stringify(second)));
     const gift = dto.giftOption;
     const delivery = dto.delivery;
@@ -624,7 +629,7 @@ export class OrdersService {
       throw new ConflictException('Subscription days are paid from the wallet when the subscription is confirmed.');
     }
     return (dto.items ?? []).map((line) => ({
-      itemId: line.itemId ?? undefined, boxId: line.boxId ?? undefined, quantity: line.quantity,
+      itemId: line.itemId ?? undefined, boxId: line.boxId ?? undefined, quantity: line.quantity, size: line.size, // SIZE
     }));
   }
 
@@ -657,7 +662,11 @@ export class OrdersService {
       if (source.itemId) {
         const item = items.find((entry) => entry.id === source.itemId);
         if (!item) throw new NotFoundException('Item not found.');
-        return priceLine({ itemId: item.id, itemName: item.name, unitPrice: unit(source.unitPrice ?? item.price), quantity }, [{
+        // SIZE: سعر الكتالوج × معامل الحجم. السعر المخزّن (unitPrice) مضروب مسبقًا فلا يُضرب مرة ثانية
+        const size = source.size ?? ItemSize.SMALL;
+        const base = source.unitPrice
+          ?? item.price.times(SIZE_MULTIPLIER[size]).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+        return priceLine({ itemId: item.id, itemName: item.name, unitPrice: unit(base), quantity, size }, [{
           itemId: item.id, grandMotherId: item.grandMotherId, quantity,
           isColdChain: false, weight: item.price.times(quantity),
         }]);

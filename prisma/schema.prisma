@@ -71,8 +71,6 @@ enum DeliveryMethod {
   PICKUP
 }
 
-
-
 enum Season {
   SPRING
   SUMMER
@@ -110,6 +108,13 @@ enum SpecialOrderStatus {
   REJECTED
   CANCELLED
 }
+
+enum ItemSize {
+  SMALL
+  LARGE
+  XLARGE
+}
+
 
 // ------------------------------------------------------------
 //  Users & Auth
@@ -418,6 +423,7 @@ model OrderItem {
   quantity    Int
   total       Decimal @db.Decimal(10, 2)
   platformFee Decimal @db.Decimal(10, 2)
+    size        ItemSize @default(SMALL)
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
   item  Item? @relation(fields: [itemId], references: [id], onDelete: Restrict)
