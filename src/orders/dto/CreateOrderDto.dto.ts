@@ -48,6 +48,7 @@ export class OrderLineDto {
   
   @IsOptional()
   @IsEnum(ItemSize)
+@ApiPropertyOptional({ enum: ItemSize, example: ItemSize.SMALL, description: 'Items only (not boxes). Defaults to SMALL.' })
   size?: ItemSize;
 }
 

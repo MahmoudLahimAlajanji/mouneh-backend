@@ -1,4 +1,4 @@
-import { OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client';
+import { ItemSize, OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -44,6 +44,12 @@ export class OrderLineDto {
   @Max(10000)
   @ApiProperty({ example: 2, minimum: 1, maximum: 10000 })
   quantity!: number;
+
+  
+  @IsOptional()
+  @IsEnum(ItemSize)
+@ApiPropertyOptional({ enum: ItemSize, example: ItemSize.SMALL, description: 'Items only (not boxes). Defaults to SMALL.' })
+  size?: ItemSize;
 }
 
 export class CreateOrderDto {

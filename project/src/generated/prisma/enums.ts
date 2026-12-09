@@ -150,3 +150,12 @@ export const SpecialOrderStatus = {
 } as const
 
 export type SpecialOrderStatus = (typeof SpecialOrderStatus)[keyof typeof SpecialOrderStatus]
+
+
+export const ItemSize = {
+  SMALL: 'SMALL',
+  LARGE: 'LARGE',
+  XLARGE: 'XLARGE'
+} as const
+
+export type ItemSize = (typeof ItemSize)[keyof typeof ItemSize]

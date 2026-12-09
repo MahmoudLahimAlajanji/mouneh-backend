@@ -382,6 +382,23 @@ export type EnumOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOrderStatusFilter<$PrismaModel>
 }
 
+export type EnumItemSizeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ItemSize | Prisma.EnumItemSizeFieldRefInput<$PrismaModel>
+  in?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumItemSizeFilter<$PrismaModel> | $Enums.ItemSize
+}
+
+export type EnumItemSizeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ItemSize | Prisma.EnumItemSizeFieldRefInput<$PrismaModel>
+  in?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumItemSizeWithAggregatesFilter<$PrismaModel> | $Enums.ItemSize
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumItemSizeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumItemSizeFilter<$PrismaModel>
+}
+
 export type EnumPackagingTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.PackagingType | Prisma.EnumPackagingTypeFieldRefInput<$PrismaModel>
   in?: $Enums.PackagingType[] | Prisma.ListEnumPackagingTypeFieldRefInput<$PrismaModel>
@@ -846,6 +863,23 @@ export type NestedEnumOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOrderStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOrderStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumItemSizeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ItemSize | Prisma.EnumItemSizeFieldRefInput<$PrismaModel>
+  in?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumItemSizeFilter<$PrismaModel> | $Enums.ItemSize
+}
+
+export type NestedEnumItemSizeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ItemSize | Prisma.EnumItemSizeFieldRefInput<$PrismaModel>
+  in?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ItemSize[] | Prisma.ListEnumItemSizeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumItemSizeWithAggregatesFilter<$PrismaModel> | $Enums.ItemSize
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumItemSizeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumItemSizeFilter<$PrismaModel>
 }
 
 export type NestedEnumPackagingTypeFilter<$PrismaModel = never> = {

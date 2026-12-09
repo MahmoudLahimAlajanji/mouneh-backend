@@ -58,6 +58,7 @@ export type OrderItemMinAggregateOutputType = {
   quantity: number | null
   total: runtime.Decimal | null
   platformFee: runtime.Decimal | null
+  size: $Enums.ItemSize | null
 }
 
 export type OrderItemMaxAggregateOutputType = {
@@ -70,6 +71,7 @@ export type OrderItemMaxAggregateOutputType = {
   quantity: number | null
   total: runtime.Decimal | null
   platformFee: runtime.Decimal | null
+  size: $Enums.ItemSize | null
 }
 
 export type OrderItemCountAggregateOutputType = {
@@ -82,6 +84,7 @@ export type OrderItemCountAggregateOutputType = {
   quantity: number
   total: number
   platformFee: number
+  size: number
   _all: number
 }
 
@@ -118,6 +121,7 @@ export type OrderItemMinAggregateInputType = {
   quantity?: true
   total?: true
   platformFee?: true
+  size?: true
 }
 
 export type OrderItemMaxAggregateInputType = {
@@ -130,6 +134,7 @@ export type OrderItemMaxAggregateInputType = {
   quantity?: true
   total?: true
   platformFee?: true
+  size?: true
 }
 
 export type OrderItemCountAggregateInputType = {
@@ -142,6 +147,7 @@ export type OrderItemCountAggregateInputType = {
   quantity?: true
   total?: true
   platformFee?: true
+  size?: true
   _all?: true
 }
 
@@ -241,6 +247,7 @@ export type OrderItemGroupByOutputType = {
   quantity: number
   total: runtime.Decimal
   platformFee: runtime.Decimal
+  size: $Enums.ItemSize
   _count: OrderItemCountAggregateOutputType | null
   _avg: OrderItemAvgAggregateOutputType | null
   _sum: OrderItemSumAggregateOutputType | null
@@ -276,6 +283,7 @@ export type OrderItemWhereInput = {
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   total?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFilter<"OrderItem"> | $Enums.ItemSize
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   item?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
   box?: Prisma.XOR<Prisma.BoxNullableScalarRelationFilter, Prisma.BoxWhereInput> | null
@@ -291,6 +299,7 @@ export type OrderItemOrderByWithRelationInput = {
   quantity?: Prisma.SortOrder
   total?: Prisma.SortOrder
   platformFee?: Prisma.SortOrder
+  size?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   item?: Prisma.ItemOrderByWithRelationInput
   box?: Prisma.BoxOrderByWithRelationInput
@@ -309,6 +318,7 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   total?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFilter<"OrderItem"> | $Enums.ItemSize
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   item?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
   box?: Prisma.XOR<Prisma.BoxNullableScalarRelationFilter, Prisma.BoxWhereInput> | null
@@ -324,6 +334,7 @@ export type OrderItemOrderByWithAggregationInput = {
   quantity?: Prisma.SortOrder
   total?: Prisma.SortOrder
   platformFee?: Prisma.SortOrder
+  size?: Prisma.SortOrder
   _count?: Prisma.OrderItemCountOrderByAggregateInput
   _avg?: Prisma.OrderItemAvgOrderByAggregateInput
   _max?: Prisma.OrderItemMaxOrderByAggregateInput
@@ -344,6 +355,7 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   quantity?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   total?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeWithAggregatesFilter<"OrderItem"> | $Enums.ItemSize
 }
 
 export type OrderItemCreateInput = {
@@ -352,6 +364,7 @@ export type OrderItemCreateInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   item?: Prisma.ItemCreateNestedOneWithoutOrderItemsInput
   box?: Prisma.BoxCreateNestedOneWithoutOrderItemsInput
@@ -367,6 +380,7 @@ export type OrderItemUncheckedCreateInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemUpdateInput = {
@@ -375,6 +389,7 @@ export type OrderItemUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   item?: Prisma.ItemUpdateOneWithoutOrderItemsNestedInput
   box?: Prisma.BoxUpdateOneWithoutOrderItemsNestedInput
@@ -390,6 +405,7 @@ export type OrderItemUncheckedUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemCreateManyInput = {
@@ -402,6 +418,7 @@ export type OrderItemCreateManyInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemUpdateManyMutationInput = {
@@ -410,6 +427,7 @@ export type OrderItemUpdateManyMutationInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemUncheckedUpdateManyInput = {
@@ -422,6 +440,7 @@ export type OrderItemUncheckedUpdateManyInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemListRelationFilter = {
@@ -444,6 +463,7 @@ export type OrderItemCountOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   total?: Prisma.SortOrder
   platformFee?: Prisma.SortOrder
+  size?: Prisma.SortOrder
 }
 
 export type OrderItemAvgOrderByAggregateInput = {
@@ -467,6 +487,7 @@ export type OrderItemMaxOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   total?: Prisma.SortOrder
   platformFee?: Prisma.SortOrder
+  size?: Prisma.SortOrder
 }
 
 export type OrderItemMinOrderByAggregateInput = {
@@ -479,6 +500,7 @@ export type OrderItemMinOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   total?: Prisma.SortOrder
   platformFee?: Prisma.SortOrder
+  size?: Prisma.SortOrder
 }
 
 export type OrderItemSumOrderByAggregateInput = {
@@ -618,12 +640,17 @@ export type OrderItemUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
+export type EnumItemSizeFieldUpdateOperationsInput = {
+  set?: $Enums.ItemSize
+}
+
 export type OrderItemCreateWithoutItemInput = {
   itemName: string
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   box?: Prisma.BoxCreateNestedOneWithoutOrderItemsInput
 }
@@ -637,6 +664,7 @@ export type OrderItemUncheckedCreateWithoutItemInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemCreateOrConnectWithoutItemInput = {
@@ -678,6 +706,7 @@ export type OrderItemScalarWhereInput = {
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   total?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFilter<"OrderItem"> | $Enums.ItemSize
 }
 
 export type OrderItemCreateWithoutBoxInput = {
@@ -686,6 +715,7 @@ export type OrderItemCreateWithoutBoxInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   item?: Prisma.ItemCreateNestedOneWithoutOrderItemsInput
 }
@@ -699,6 +729,7 @@ export type OrderItemUncheckedCreateWithoutBoxInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemCreateOrConnectWithoutBoxInput = {
@@ -733,6 +764,7 @@ export type OrderItemCreateWithoutOrderInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
   item?: Prisma.ItemCreateNestedOneWithoutOrderItemsInput
   box?: Prisma.BoxCreateNestedOneWithoutOrderItemsInput
 }
@@ -746,6 +778,7 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemCreateOrConnectWithoutOrderInput = {
@@ -783,6 +816,7 @@ export type OrderItemCreateManyItemInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemUpdateWithoutItemInput = {
@@ -791,6 +825,7 @@ export type OrderItemUpdateWithoutItemInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   box?: Prisma.BoxUpdateOneWithoutOrderItemsNestedInput
 }
@@ -804,6 +839,7 @@ export type OrderItemUncheckedUpdateWithoutItemInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemUncheckedUpdateManyWithoutItemInput = {
@@ -815,6 +851,7 @@ export type OrderItemUncheckedUpdateManyWithoutItemInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemCreateManyBoxInput = {
@@ -826,6 +863,7 @@ export type OrderItemCreateManyBoxInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemUpdateWithoutBoxInput = {
@@ -834,6 +872,7 @@ export type OrderItemUpdateWithoutBoxInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   item?: Prisma.ItemUpdateOneWithoutOrderItemsNestedInput
 }
@@ -847,6 +886,7 @@ export type OrderItemUncheckedUpdateWithoutBoxInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemUncheckedUpdateManyWithoutBoxInput = {
@@ -858,6 +898,7 @@ export type OrderItemUncheckedUpdateManyWithoutBoxInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemCreateManyOrderInput = {
@@ -869,6 +910,7 @@ export type OrderItemCreateManyOrderInput = {
   quantity: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee: runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: $Enums.ItemSize
 }
 
 export type OrderItemUpdateWithoutOrderInput = {
@@ -877,6 +919,7 @@ export type OrderItemUpdateWithoutOrderInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
   item?: Prisma.ItemUpdateOneWithoutOrderItemsNestedInput
   box?: Prisma.BoxUpdateOneWithoutOrderItemsNestedInput
 }
@@ -890,6 +933,7 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
@@ -901,6 +945,7 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  size?: Prisma.EnumItemSizeFieldUpdateOperationsInput | $Enums.ItemSize
 }
 
 
@@ -915,6 +960,7 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   quantity?: boolean
   total?: boolean
   platformFee?: boolean
+  size?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   item?: boolean | Prisma.OrderItem$itemArgs<ExtArgs>
   box?: boolean | Prisma.OrderItem$boxArgs<ExtArgs>
@@ -930,6 +976,7 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   quantity?: boolean
   total?: boolean
   platformFee?: boolean
+  size?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   item?: boolean | Prisma.OrderItem$itemArgs<ExtArgs>
   box?: boolean | Prisma.OrderItem$boxArgs<ExtArgs>
@@ -945,6 +992,7 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   quantity?: boolean
   total?: boolean
   platformFee?: boolean
+  size?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   item?: boolean | Prisma.OrderItem$itemArgs<ExtArgs>
   box?: boolean | Prisma.OrderItem$boxArgs<ExtArgs>
@@ -960,9 +1008,10 @@ export type OrderItemSelectScalar = {
   quantity?: boolean
   total?: boolean
   platformFee?: boolean
+  size?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "itemId" | "boxId" | "itemName" | "unitPrice" | "quantity" | "total" | "platformFee", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "itemId" | "boxId" | "itemName" | "unitPrice" | "quantity" | "total" | "platformFee" | "size", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   item?: boolean | Prisma.OrderItem$itemArgs<ExtArgs>
@@ -996,6 +1045,7 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     quantity: number
     total: runtime.Decimal
     platformFee: runtime.Decimal
+    size: $Enums.ItemSize
   }, ExtArgs["result"]["orderItem"]>
   composites: {}
 }
@@ -1431,6 +1481,7 @@ export interface OrderItemFieldRefs {
   readonly quantity: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly total: Prisma.FieldRef<"OrderItem", 'Decimal'>
   readonly platformFee: Prisma.FieldRef<"OrderItem", 'Decimal'>
+  readonly size: Prisma.FieldRef<"OrderItem", 'ItemSize'>
 }
     
 
