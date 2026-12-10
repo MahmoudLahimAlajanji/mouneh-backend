@@ -95,7 +95,7 @@ async update(user: AuthIdentity, id: number, dto: UpdateItemDto) {
     const old = dto.image !== undefined
     ? await this.prisma.item.findUnique({ where: { id }, select: { image: true } })
     : null;
-  if (dto.price !== undefined) {
+      if (dto.price !== undefined && process.env.ALLOW_PRICE_CHANGE !== 'true') {
     const open = await this.prisma.orderItem.count({
       where: {
         order: { status: { in: [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.SHIPPED] } },
